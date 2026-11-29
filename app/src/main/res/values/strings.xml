@@ -584,6 +584,7 @@
     <string name="player_loading">Loading…</string>
     <string name="player_no_streams">No stream available</string>
     <string name="player_no_audio">The device can\'t play this channel\'s sound: picture only</string>
+    <string name="player_no_video">Video format not supported by this device.\nTry another format.</string>
     <string name="player_why_certificate">The server\'s certificate is not valid</string>
     <string name="player_why_denied">The server refuses access (it may not be available in your country)</string>
     <string name="player_why_missing">The stream no longer exists</string>

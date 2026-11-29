@@ -2099,7 +2099,16 @@ class PlayerActivity : Activity() {
                         playing?.played = true
                         // Sound only (a radio station): its logo and name stay, on the blur of its logo, not a black screen.
                         soundOnly = p.currentTracks.groups.none { it.type == C.TRACK_TYPE_VIDEO }
-                        say(if (soundOnly) onAir.orEmpty() else null, busy = false)
+                        // Video tracks present in the stream but none the device can decode (e.g. VP9/AV1 at 2160p/1440p
+                        // on a device whose hardware decoder doesn't support them): tell the user to try another format.
+                        val videoUnsupported = !soundOnly && p.currentTracks.groups
+                            .filter { it.type == C.TRACK_TYPE_VIDEO }
+                            .none { g -> (0 until g.length).any { g.isTrackSupported(it) } }
+                        say(when {
+                            videoUnsupported -> getString(R.string.player_no_video)
+                            soundOnly -> onAir.orEmpty()
+                            else -> null
+                        }, busy = false)
                         if (vod && p.playWhenReady && !scrobbling) ui.post { scrobble("start") } // once it has sought to where it resumes
                         if (pendingSeek > 0) p.seekTo(pendingSeek).also { pendingSeek = -1L }
                         if (vod) group = streams.getOrNull(tried)?.group else remember(channels[at])
