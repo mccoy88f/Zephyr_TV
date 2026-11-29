@@ -319,4 +319,28 @@ class YouYubeZTest {
         assertEquals(1, out.getJSONArray("metas").length())
         assertEquals("ytz:dQw4w9WgXcQ", out.getJSONArray("metas").getJSONObject(0).getString("id"))
     }
+
+    @Test fun streamPrefersAvcOverVp9OverAv1() {
+        val player = """{"playabilityStatus":{"status":"OK"},"streamingData":{"adaptiveFormats":[
+            {"itag":401,"qualityLabel":"2160p","mimeType":"video/mp4; codecs=\"av01.0.12M.08\"","width":3840,"height":2160,
+             "bitrate":13000000,"url":"https://rr1.googlevideo.com/videoplayback?id=av1_2160"},
+            {"itag":313,"qualityLabel":"2160p","mimeType":"video/webm; codecs=\"vp9\"","width":3840,"height":2160,
+             "bitrate":17000000,"url":"https://rr1.googlevideo.com/videoplayback?id=vp9_2160"},
+            {"itag":399,"qualityLabel":"1080p","mimeType":"video/mp4; codecs=\"av01.0.08M.08\"","width":1920,"height":1080,
+             "bitrate":1500000,"url":"https://rr1.googlevideo.com/videoplayback?id=av1_1080"},
+            {"itag":248,"qualityLabel":"1080p","mimeType":"video/webm; codecs=\"vp9\"","width":1920,"height":1080,
+             "bitrate":1400000,"url":"https://rr1.googlevideo.com/videoplayback?id=vp9_1080"},
+            {"itag":137,"qualityLabel":"1080p","mimeType":"video/mp4; codecs=\"avc1.640028\"","width":1920,"height":1080,
+             "bitrate":3900000,"url":"https://rr1.googlevideo.com/videoplayback?id=avc_1080"},
+            {"itag":140,"audioQuality":"AUDIO_QUALITY_MEDIUM","mimeType":"audio/mp4; codecs=\"mp4a.40.2\"",
+             "url":"https://rr1.googlevideo.com/videoplayback?id=a140"}]}}"""
+        val out = run(
+            """module.exports.stream({id:"ytz:dQw4w9WgXcQ", settings:{play:"zephyr"}})""",
+            mapOf("https://www.youtube.com/youtubei/v1/player" to player),
+        )
+        val streams = out.getJSONArray("streams")
+        assertEquals(2, streams.length())
+        assertEquals("https://rr1.googlevideo.com/videoplayback?id=vp9_2160", streams.getJSONObject(0).getString("url"))
+        assertEquals("https://rr1.googlevideo.com/videoplayback?id=avc_1080", streams.getJSONObject(1).getString("url"))
+    }
 }
