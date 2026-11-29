@@ -94,6 +94,7 @@ internal fun MainActivity.watchMenu(v: View, p: Prog) {
             getString(R.string.menu_move) to { startChannelCardMove(v, id) }
         },
         p.addon?.let { c -> getString(R.string.menu_details) to { showAddonChannelDetails(c); Unit } },
+        p.vod?.let { ref -> getString(R.string.menu_details) to { openTitle(ref) } },
         if (locked()) null else getString(R.string.menu_remove_from_cw) to { hideWatch(p) },
         if (!locked()) null else getString(R.string.unlock_to_edit) to { unlock { v.requestFocus(); watchMenu(v, p) } },
         p.pkg?.takeIf { !it.startsWith(STREMIO) }?.let { pkg ->

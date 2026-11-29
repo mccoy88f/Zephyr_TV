@@ -13,6 +13,10 @@ Write every entry in ASD-STE100 Simplified Technical English:
 
 Put changes that are not released under `## Unreleased`. Rename that heading to the version number when you release.
 
+## 4.7.9
+
+- Hold OK on a film or series in Continue Playing to see **Details** in the menu.
+
 ## 4.7.8
 
 - Plugin rows with a logo keep their name and show one switch when selected. Before, selecting one hid the name and showed two switches.
