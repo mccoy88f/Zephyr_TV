@@ -158,6 +158,8 @@ class MainActivity : Activity() {
     @Volatile internal var tmdbTrending: List<TmdbItem> = emptyList()
     @Volatile internal var tmdbIndex = 0
     @Volatile internal var tmdbFetchedAt = 0L
+    internal var spotlightRetries = 0
+    internal val spotlightRetry = Runnable { if (currentWallpaper() == "tmdb:trending" && tmdbTrending.isEmpty()) loadWallpaper() }
     internal var spotlightApps: List<App>? = null // apps behind the Spotlight buttons; null rebuilds them
     internal var tmdbLastFocusApp: String? = null
     internal var searchQuery: String? = null // the last search, while its results tile is in the apps row; null for none
@@ -184,8 +186,14 @@ class MainActivity : Activity() {
         override fun onCapabilitiesChanged(n: Network, caps: NetworkCapabilities) {
             ui.post {
                 showNet(caps)
-                // Online again (e.g. Wi-Fi coming up after boot): fetch any posters that failed meanwhile.
-                if (caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) retryPosters()
+                // Online again (e.g. Wi-Fi coming up after boot): fetch any posters (and Spotlight) that failed meanwhile.
+                if (caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) {
+                    retryPosters()
+                    if (currentWallpaper() == "tmdb:trending" && tmdbTrending.isEmpty()) {
+                        spotlightRetries = 0
+                        loadWallpaper()
+                    }
+                }
             }
         }
 
@@ -417,6 +425,7 @@ class MainActivity : Activity() {
         ui.removeCallbacks(themeTick)
         ui.removeCallbacks(wallpaperTick)
         ui.removeCallbacks(spotlightTick)
+        ui.removeCallbacks(spotlightRetry)
         ui.removeCallbacks(nightTick)
         ui.removeCallbacks(playingTick)
         if (editing) endEdit()

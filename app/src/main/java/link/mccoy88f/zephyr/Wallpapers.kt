@@ -28,6 +28,8 @@ import link.mccoy88f.zephyr.SettingsRows.PHOTO_EVERY_ROW
 
 // Wallpapers: the bundled ones, TMDB backdrops, photos from the phone, and a folder of photos that changes.
 
+private val SPOTLIGHT_RETRY_DELAYS_MS = longArrayOf(5_000L, 10_000L, 20_000L, 30_000L)
+
 internal fun MainActivity.wallpaperDir() = getExternalFilesDir("wallpapers")
 
 /** A plain choice first (just the theme's base colour, no image), then pictures. */
@@ -90,9 +92,17 @@ internal fun MainActivity.loadWallpaper() {
                 return@post
             }
             // The next title's countdown starts once this backdrop is up, so slow loads never pile up.
+            // If Spotlight failed at boot (e.g. DNS or NTP clock not ready yet), retry a few times with backoff.
+            ui.removeCallbacks(spotlightRetry)
             if (choice == "tmdb:trending") {
+                if (tmdbTrending.isNotEmpty()) spotlightRetries = 0
+                else if (spotlightRetries < SPOTLIGHT_RETRY_DELAYS_MS.size) {
+                    ui.postDelayed(spotlightRetry, SPOTLIGHT_RETRY_DELAYS_MS[spotlightRetries++])
+                }
                 restartSpotlightTick()
                 prefetchBackdrops()
+            } else {
+                spotlightRetries = 0
             }
             if (bmp == null || blur == null) {
                 view.setImageDrawable(null)

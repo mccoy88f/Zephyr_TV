@@ -13,6 +13,12 @@ Write every entry in ASD-STE100 Simplified Technical English:
 
 Put changes that are not released under `## Unreleased`. Rename that heading to the version number when you release.
 
+## 4.7.7
+
+- Press OK while a stream plays to pause it and open the banner with Play selected. Play/Pause is now the first button.
+- Spotlight tries again automatically when the TV comes online or syncs its clock after boot.
+- Large Nuvio plugins pass through cache files instead of Binder memory, so parallel catalog and stream calls do not fail.
+
 ## 4.7.6
 
 - When a stream has video tracks that this device cannot decode, the player shows a message on screen. Before, it showed a black screen with only audio.

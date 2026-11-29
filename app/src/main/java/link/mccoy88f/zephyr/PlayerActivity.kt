@@ -1245,16 +1245,22 @@ class PlayerActivity : Activity() {
     override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
         if (tracksPanel.visibility == View.VISIBLE || bannerFocused()) return super.onKeyUp(keyCode, event)
         if (keyCode != KeyEvent.KEYCODE_DPAD_CENTER && keyCode != KeyEvent.KEYCODE_ENTER && keyCode != KeyEvent.KEYCODE_NUMPAD_ENTER) return super.onKeyUp(keyCode, event)
-        if (event.isTracking && !event.isCanceled) okPressed() // a hold opened the panel instead
+        if (event.isTracking && !event.isCanceled) okPressed(pauseIfPlaying = true) // a hold opened the panel instead
         return true
     }
 
     /**
      * OK (or Up, Down, Info) with the banner down, or up as a zap shows it: the banner, the focus on what's on (so it's
      * clear where OK goes next: all of it), else on the first button. Once in use, the banner's views take OK.
+     * Pressing OK while playing pauses playback, opens the banner and focuses Play.
      */
-    private fun okPressed() {
+    private fun okPressed(pauseIfPlaying: Boolean = false) {
         seeking = false
+        if (pauseIfPlaying && player?.playWhenReady == true) {
+            setPlaying(false)
+            if (buttons.childCount > 0) focusButton(0)
+            return
+        }
         showBanner(shown)
         if (shown == at) focusDesc()
     }
@@ -1323,10 +1329,10 @@ class PlayerActivity : Activity() {
         val keep = (currentFocus?.parent === buttons).let { if (it) buttons.indexOfChild(currentFocus) else -1 }
         val paused = player?.playWhenReady == false
         val list = if (i != at || player == null) emptyList() else listOfNotNull(
-            // A series' episodes: the one before and the one after, either side of play and pause.
-            if (vod && at > 0) Triple(R.drawable.ic_chevron_left, R.string.player_episode_previous) { zap(-1) } else null,
+            // Play/Pause first, then a series' previous and next episodes.
             if (paused) Triple(R.drawable.ic_play, R.string.player_play) { setPlaying(true) }
             else Triple(R.drawable.ic_pause, R.string.player_pause) { setPlaying(false) },
+            if (vod && at > 0) Triple(R.drawable.ic_chevron_left, R.string.player_episode_previous) { zap(-1) } else null,
             if (vod && at < channels.size - 1) Triple(R.drawable.ic_chevron_right, R.string.player_episode_next) { zap(+1) } else null,
             if (tracks(C.TRACK_TYPE_AUDIO).size > 1) Triple(R.drawable.ic_audio, R.string.player_audio) { openTracks(C.TRACK_TYPE_AUDIO) } else null,
             if (tracks(C.TRACK_TYPE_TEXT).isNotEmpty()) Triple(R.drawable.ic_subtitles, R.string.player_subtitles) { openTracks(C.TRACK_TYPE_TEXT) } else null,

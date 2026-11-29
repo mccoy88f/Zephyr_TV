@@ -90,7 +90,9 @@ internal abstract class ScriptService : Service() {
         const val STORE = "store"
         const val ERROR = "error"
         const val FILE = "File"
-        const val INLINE = 200_000 // characters: past this, a script or an answer goes through a file (Binder's limit is 1 MB a call)
+        // Keep each Binder call small: the 1 MB Binder buffer is shared across concurrent plugin calls, and
+        // UTF-16 Strings take 2 bytes per char (plus Bundle overhead).
+        const val INLINE = 32_000
     }
 }
 
