@@ -1029,9 +1029,12 @@ internal fun MainActivity.settingsRow(title: String, value: String, pane: Boolea
                 addView(hint.apply { setPadding(0, dp(2), 0, 0) })
             }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         }
+        var switchView: View? = null
         fun showSwitch(lit: Boolean) {
-            if (childCount > 1) removeViewAt(1)
-            addView(switch(value == TOGGLE_ON, lit), LinearLayout.LayoutParams(dp(36), dp(20)))
+            switchView?.let { removeView(it) }
+            switchView = switch(value == TOGGLE_ON, lit).also {
+                addView(it, LinearLayout.LayoutParams(dp(36), dp(20)))
+            }
         }
         val arrow = ImageView(context).apply { setImageResource(R.drawable.ic_chevron_right); setColorFilter(fg) }
         when {
