@@ -21,11 +21,10 @@ import android.widget.Toast
 
 /**
  * OK on a film's or series' card: its page, from the add-on it came from if that one has pages for it, else the
- * first that does (Cinemeta, for IMDb ids). A card from Continue Playing goes on playing instead.
+ * first that does (Cinemeta, for IMDb ids). A Continue Playing card opens that page too, the title's home.
  */
 internal fun MainActivity.openTitle(ref: TitleRef, episode: String? = null) {
     // [episode]: that episode's page, once the series' is in (the downloads' menu).
-    if (ref.video != null) return resumeTitle(ref)
     // The page at once, with the card's art, what it's about as the card knows it, and Loading…; then the add-on's page
     // as it answers (in the TV's language as far as it's known already); then all of it in the TV's language (a
     // series' episodes too, asked season by season), focus where it is. Each only while the page is still open.
@@ -1229,7 +1228,6 @@ internal fun MainActivity.pickStream(ref: TitleRef, meta: Stremio.TitleMeta, epi
 private const val EPISODES_BEFORE = 100
 private const val EPISODES_AFTER = 300
 
-/** OK on a Continue Playing card of a film or episode: it goes on (a series with its episodes around it). */
 /**
  * A film or episode another device sent (see offerHandoff): its page's details asked of the add-ons, then played with
  * the stream it played there (others when that one no longer plays here), from where it got to.
@@ -1243,17 +1241,6 @@ internal fun MainActivity.playSent(w: Handoff.What) {
             val episode = meta?.episodes?.firstOrNull { it.id == w.video }
             if (w.type == "series" && episode == null) return@post toast(R.string.title_no_page)
             playTitle(ref, meta, episode, resumeWith = w.stream, startAt = w.position)
-        }
-    }
-}
-
-private fun MainActivity.resumeTitle(ref: TitleRef) {
-    netIo.execute {
-        val meta = titleMeta(ref)
-        ui.post {
-            val episode = meta?.episodes?.firstOrNull { it.id == ref.video }
-            val kept = VodProgress.all(vodDir()).firstOrNull { it.id == ref.video }?.takeIf { !it.upNext }?.stream
-            playTitle(ref, meta, episode, resumeWith = kept)
         }
     }
 }

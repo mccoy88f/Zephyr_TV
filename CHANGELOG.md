@@ -13,6 +13,10 @@ Write every entry in ASD-STE100 Simplified Technical English:
 
 Put changes that are not released under `## Unreleased`. Rename that heading to the version number when you release.
 
+## 4.7.10
+
+- OK on a film or series in Continue Playing opens its page. Before, it started the player at season 1 episode 1.
+
 ## 4.7.9
 
 - Hold OK on a film or series in Continue Playing to see **Details** in the menu.

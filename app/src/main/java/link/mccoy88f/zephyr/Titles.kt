@@ -16,7 +16,7 @@ private const val VOD_PKG = STREMIO + "vod"
 /**
  * A film or series a card stands for: what to ask its page for ([type], [id]), its name and art (as the card shows
  * it, for its page and the player), the add-on it came from ([source]: its manifest's address, asked for the page
- * first), and, on a Continue Playing card, the film or episode to go on with ([video]).
+ * first), and, on a Continue Playing card, the film or episode the card stands for ([video]).
  */
 internal class TitleRef(val type: String, val id: String, val name: String, val poster: String?, val background: String?,
                         val source: String? = null, val video: String? = null, val logo: String? = null, val rating: String? = null,
