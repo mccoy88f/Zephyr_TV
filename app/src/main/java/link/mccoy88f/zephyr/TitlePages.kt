@@ -1244,3 +1244,22 @@ internal fun MainActivity.playSent(w: Handoff.What) {
         }
     }
 }
+
+/** Resumes a film or series episode directly from Continue Playing (holding OK opens its Details page instead). */
+internal fun MainActivity.resumeTitle(ref: TitleRef) {
+    val videoId = ref.video ?: ref.id
+    val kept = VodProgress.all(vodDir()).firstOrNull { it.id == videoId }?.takeIf { !it.upNext }?.stream
+    val cached = wholeMeta[wholeKey(ref.id)]
+    if (ref.type != "series") return playTitle(ref, cached, null, resumeWith = kept)
+    val cachedEpisode = cached?.episodes?.firstOrNull { it.id == videoId }
+    if (cachedEpisode != null) return playTitle(ref, cached, cachedEpisode, resumeWith = kept)
+    toast(R.string.player_loading, long = false)
+    netIo.execute {
+        val meta = titleMeta(ref)
+        ui.post {
+            val episode = meta?.episodes?.firstOrNull { it.id == videoId }
+            if (episode != null) playTitle(ref, meta, episode, resumeWith = kept)
+            else openTitle(ref)
+        }
+    }
+}

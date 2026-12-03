@@ -906,7 +906,9 @@ internal fun MainActivity.watchCard(p: Prog, gapBefore: Boolean): View {
             } else showAddonChannelDetails(addon)
             return@setOnClickListener
         }
-        p.channelPage?.let { showChannel(it) } ?: p.vod?.let { openTitle(it) } ?: open(p)
+        p.channelPage?.let { showChannel(it) }
+            ?: p.vod?.let { if (watchApp == CW_PKG) resumeTitle(it) else openTitle(it) }
+            ?: open(p)
     }
     frame.setTag(R.id.watchRow, p) // holding OK hides it (see onHold)
     col.addView(frame, LinearLayout.LayoutParams(w, cardHeight))
