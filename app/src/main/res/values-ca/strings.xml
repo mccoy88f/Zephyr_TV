@@ -585,6 +585,7 @@
     <string name="player_loading">Carregant…</string>
     <string name="player_no_streams">Cap stream disponible</string>
     <string name="player_no_audio">El dispositiu no pot reproduir el so d\'aquest canal: només imatge</string>
+    <string name="player_no_video">Aquest dispositiu no admet el format de vídeo.\nProva un altre format.</string>
     <string name="player_why_certificate">El certificat del servidor no és vàlid</string>
     <string name="player_why_denied">El servidor refusa l\'accés (potser no està disponible al teu país)</string>
     <string name="player_why_missing">El stream ja no existeix</string>

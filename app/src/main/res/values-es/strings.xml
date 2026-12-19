@@ -585,6 +585,7 @@
     <string name="player_loading">Cargando…</string>
     <string name="player_no_streams">Ningún stream disponible</string>
     <string name="player_no_audio">El dispositivo no puede reproducir el audio de este canal: solo vídeo</string>
+    <string name="player_no_video">Este dispositivo no admite el formato de vídeo.\nPrueba otro formato.</string>
     <string name="player_why_certificate">El certificado del servidor no es válido</string>
     <string name="player_why_denied">El servidor rechaza el acceso (puede que no esté disponible en tu país)</string>
     <string name="player_why_missing">El stream ya no existe</string>

@@ -585,6 +585,7 @@
     <string name="player_loading">Chargement…</string>
     <string name="player_no_streams">Aucun flux disponible</string>
     <string name="player_no_audio">L\'appareil ne peut pas lire le son de cette chaîne : image seule</string>
+    <string name="player_no_video">Format vidéo non pris en charge par cet appareil.\nEssayez un autre format.</string>
     <string name="player_why_certificate">Le certificat du serveur n\'est pas valide</string>
     <string name="player_why_denied">Le serveur refuse l\'accès (peut-être pas disponible dans votre pays)</string>
     <string name="player_why_missing">Le flux n\'existe plus</string>

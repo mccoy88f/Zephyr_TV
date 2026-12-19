@@ -583,6 +583,7 @@
     <string name="player_loading">正在加载…</string>
     <string name="player_no_streams">没有可用的流</string>
     <string name="player_no_audio">设备无法播放此频道的声音：仅有画面</string>
+    <string name="player_no_video">此设备不支持该视频格式。\n请尝试其他格式。</string>
     <string name="player_why_certificate">服务器的证书无效</string>
     <string name="player_why_denied">服务器拒绝访问（可能在你所在的国家不可用）</string>
     <string name="player_why_missing">该流已不存在</string>

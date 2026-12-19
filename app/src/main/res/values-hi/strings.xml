@@ -584,6 +584,7 @@
     <string name="player_loading">लोड हो रहा है…</string>
     <string name="player_no_streams">कोई स्ट्रीम उपलब्ध नहीं</string>
     <string name="player_no_audio">डिवाइस इस चैनल की आवाज़ नहीं चला सकता: सिर्फ़ तस्वीर</string>
+    <string name="player_no_video">यह डिवाइस इस वीडियो फ़ॉर्मेट का समर्थन नहीं करता।\nकोई दूसरा फ़ॉर्मेट आज़माएँ।</string>
     <string name="player_why_certificate">सर्वर का सर्टिफ़िकेट मान्य नहीं है</string>
     <string name="player_why_denied">सर्वर ने एक्सेस से मना किया (शायद यह आपके देश में उपलब्ध नहीं है)</string>
     <string name="player_why_missing">स्ट्रीम अब मौजूद नहीं है</string>

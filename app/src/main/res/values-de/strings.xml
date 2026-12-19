@@ -584,6 +584,7 @@
     <string name="player_loading">Wird geladen…</string>
     <string name="player_no_streams">Kein Stream verfügbar</string>
     <string name="player_no_audio">Das Gerät kann den Ton dieses Senders nicht abspielen: nur Bild</string>
+    <string name="player_no_video">Videoformat wird von diesem Gerät nicht unterstützt.\nVersuche ein anderes Format.</string>
     <string name="player_why_certificate">Das Zertifikat des Servers ist nicht gültig</string>
     <string name="player_why_denied">Der Server verweigert den Zugriff (vielleicht in deinem Land nicht verfügbar)</string>
     <string name="player_why_missing">Der Stream existiert nicht mehr</string>
