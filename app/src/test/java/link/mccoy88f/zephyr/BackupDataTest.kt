@@ -109,5 +109,37 @@ class BackupDataTest {
         assertEquals(listOf("org.example.big"), Backup.skipped(backup))
         assertEquals(emptyList<String>(), Backup.skipped("not json"))
     }
-}
 
+    @Test fun storageForSyncKeepsOnlyWhatExtensionsAndPluginsKeep() {
+        val tv = tmp.newFolder()
+        File(tv, "extension-data/hello").mkdirs()
+        File(tv, "extension-data/hello/storage.json").writeText("""{"token":"x"}""")
+        File(tv, "extension-data/hello/playlist.m3u").writeText("#EXTM3U")
+        File(tv, "nuvio/0123456789abcdef").mkdirs()
+        File(tv, "nuvio/0123456789abcdef/p.storage.json").writeText("""{"k":1}""")
+        val found = Backup.storageToSync(tv)
+        assertEquals(setOf("extension-data/hello/storage.json", "nuvio/0123456789abcdef/p.storage.json"), found.keys)
+
+        val other = tmp.newFolder()
+        for ((path, text) in found) assertTrue(Backup.writeStorage(other, path, text))
+        assertEquals("""{"token":"x"}""", File(other, "extension-data/hello/storage.json").readText())
+        assertFalse(Backup.writeStorage(other, "../evil.json", "{}"))
+        assertTrue(Backup.writeStorage(other, "extension-data/hello/storage.json", null))
+        assertFalse(File(other, "extension-data/hello/storage.json").exists())
+    }
+
+    @Test fun torrentSettingsAndSubtitleLanguageGoAndComeBack() {
+        val prefs = MemoryPrefs()
+        prefs.edit().putString(K.TORRENT, """{"cache_mb":8192,"upload_kb":0,"keep_cache":true}""").commit()
+        val player = MemoryPrefs()
+        player.edit().putString(PlayerActivity.TEXT_LANG, "it").commit()
+        val json = Backup.export(prefs, player = player)
+
+        val here = MemoryPrefs()
+        val herePlayer = MemoryPrefs()
+        Backup.restore(here, json, player = herePlayer)
+        assertEquals(8192, JSONObject(here.getString(K.TORRENT, null)!!).getInt("cache_mb"))
+        assertTrue("handed to the engine once it answers", here.getBoolean(K.TORRENT_PENDING, false))
+        assertEquals("it", herePlayer.getString(PlayerActivity.TEXT_LANG, null))
+    }
+}

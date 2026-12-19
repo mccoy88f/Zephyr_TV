@@ -57,7 +57,8 @@ internal fun MainActivity.torrentPage(focus: Int = 0) {
         return showPage(title, rows, top = intro, back = { renderSettings(TORRENT_ROW) })
     }
     netIo.execute {
-        val s = Torrents.settings(this)
+        applyTorrentBackupNow()
+        val s = Torrents.settings(this)?.also { rememberTorrent(it) }
         val nodes = Torrents.call(this, "health")?.getLong("nodes")
         val cacheUse = Torrents.call(this, "cache")?.let { it.getLong("used") to it.getLong("free") }
         ui.post {
@@ -67,7 +68,7 @@ internal fun MainActivity.torrentPage(focus: Int = 0) {
             val upload = s?.getInt("upload_kb") ?: 10
             // The page again with the engine's answer, where it was (see showPage); no answer, said so.
             fun set(b: Bundle.() -> Unit, at: Int) = netIo.execute {
-                val ok = Torrents.settings(this, Bundle().apply(b)) != null
+                val ok = Torrents.settings(this, Bundle().apply(b))?.also { rememberTorrent(it) } != null
                 ui.post {
                     if (!ok) android.widget.Toast.makeText(this, getString(R.string.torrent_disconnected) +
                         (Torrents.lastError?.let { " · $it" } ?: ""), android.widget.Toast.LENGTH_LONG).show()
@@ -200,4 +201,33 @@ internal fun MainActivity.torrentInstalled(status: Int, why: String?) {
         toast(R.string.torrent_installed)
     }
     if (pageShowing(getString(R.string.setting_torrent_engine))) torrentPage()
+}
+
+/** The engine's settings as it answered ([s]), kept here for backups (K.TORRENT): the engine is another app. */
+internal fun MainActivity.rememberTorrent(s: Bundle) {
+    val o = org.json.JSONObject().put("cache_mb", s.getInt("cache_mb", 4096)).put("upload_kb", s.getInt("upload_kb", 10))
+        .put("keep_cache", s.getBoolean("keep_cache", false))
+    prefs.edit().putString(K.TORRENT, o.toString()).apply()
+}
+
+/** A backup's torrent settings (see Backup.restore), handed to the engine when it's installed: in the background. */
+internal fun MainActivity.applyTorrentBackup() {
+    if (torrentBackupTried || !prefs.getBoolean(K.TORRENT_PENDING, false) || Torrents.installed(this) == null) return
+    torrentBackupTried = true // once a run: starting the engine brings the home screen back, which would ask again
+    netIo.execute { applyTorrentBackupNow() }
+}
+
+@Volatile private var torrentBackupTried = false
+
+/** The same, here and now (off the UI thread): once the engine took them, nothing is pending any more. */
+private fun MainActivity.applyTorrentBackupNow() {
+    if (!prefs.getBoolean(K.TORRENT_PENDING, false) || Torrents.installed(this) == null) return
+    val o = runCatching { org.json.JSONObject(prefs.getString(K.TORRENT, null) ?: "") }.getOrNull()
+        ?: return run { prefs.edit().remove(K.TORRENT_PENDING).apply() }
+    val b = Bundle().apply {
+        if (o.has("cache_mb")) putInt("cache_mb", o.optInt("cache_mb"))
+        if (o.has("upload_kb")) putInt("upload_kb", o.optInt("upload_kb"))
+        if (o.has("keep_cache")) putBoolean("keep_cache", o.optBoolean("keep_cache"))
+    }
+    if (Torrents.settings(this, b) != null) prefs.edit().remove(K.TORRENT_PENDING).apply()
 }

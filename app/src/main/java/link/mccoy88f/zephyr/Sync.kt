@@ -8,11 +8,13 @@ import org.json.JSONObject
 /**
  * Merging what changed here and on the account since the last sync ([base], as both had it then): a change on one
  * side is kept, a removal on one side too (a title unmarked as watched doesn't come back); changed on both sides,
- * [prefer] decides. Values are compared by content, whatever the order of their fields.
+ * [prefer] decides, unless [fresh] (for an entry neither had at the last sync) gives one of its own. Values are compared
+ * by content, whatever the order of their fields.
  */
 internal object SyncMerge {
     fun merge(base: Map<String, JSONObject>, local: Map<String, JSONObject>, remote: Map<String, JSONObject>,
-              prefer: (local: JSONObject, remote: JSONObject) -> JSONObject): Map<String, JSONObject> {
+              prefer: (local: JSONObject, remote: JSONObject) -> JSONObject,
+              fresh: ((key: String, local: JSONObject, remote: JSONObject) -> JSONObject?)? = null): Map<String, JSONObject> {
         val out = LinkedHashMap<String, JSONObject>()
         for (k in local.keys + remote.keys) {
             val l = local[k]
@@ -23,7 +25,7 @@ internal object SyncMerge {
                     same(l, r) -> l
                     b != null && same(l, b) -> r // changed there only
                     b != null && same(r, b) -> l // changed here only
-                    else -> prefer(l, r)
+                    else -> (if (b == null) fresh?.invoke(k, l, r) else null) ?: prefer(l, r)
                 }
                 l != null -> if (b != null && same(l, b)) null else l // removed there; or new (or changed) here
                 r != null -> if (b != null && same(r, b)) null else r // removed here; or new (or changed) there
@@ -52,38 +54,38 @@ internal object SyncMerge {
     }
 
     /** The settings that are lists, one item a line: joined, not replaced, when two configurations are merged. */
-    val LINE_LISTS = setOf(K.ADDONS, K.CATALOG_SOURCES, K.CATALOGS)
+    val LINE_LISTS = setOf(K.ADDONS, K.CATALOG_SOURCES, K.CATALOGS, K.ADULT_ADDONS, K.EXT_ORDER, K.EXT_REPOS, K.NUVIO_REPOS, K.NUVIO_ORDER)
+
+    /**
+     * Setting [k] as two configurations have it ([local], [remote]) joined, when it's a list: sets, the settings of
+     * [LINE_LISTS] ([remote]'s items first, then [local]'s others) and JSON objects ([remote]'s entries over [local]'s).
+     * Null for any other setting: then one of the two has to win.
+     */
+    fun join(k: String, local: JSONObject, remote: JSONObject): JSONObject? = when {
+        local.has("set") && remote.has("set") -> {
+            val all = LinkedHashSet<String>()
+            for (a in listOf(remote.getJSONArray("set"), local.getJSONArray("set"))) for (i in 0 until a.length()) all += a.getString(i)
+            JSONObject().put("set", JSONArray(all.sorted()))
+        }
+        k in LINE_LISTS && local.has("s") && remote.has("s") ->
+            JSONObject().put("s", (remote.getString("s").lines() + local.getString("s").lines()).filter { it.isNotBlank() }.distinct().joinToString("\n"))
+        local.has("s") && remote.has("s") && remote.getString("s").trimStart().startsWith("{") && local.getString("s").trimStart().startsWith("{") ->
+            runCatching {
+                val o = JSONObject(local.getString("s"))
+                val ro = JSONObject(remote.getString("s"))
+                for (rk in ro.keys()) o.put(rk, ro.get(rk))
+                JSONObject().put("s", o.toString())
+            }.getOrNull()
+        else -> null
+    }
 
     /**
      * Two configurations merged (Merge, at the first sync): where both have a setting, the account's; but lists are
-     * joined (sets, and the settings of [LINE_LISTS]: the account's items first, then this TV's others) and JSON objects
-     * too (the account's entries over this TV's), so no add-on or catalog of either is lost.
+     * joined (see [join]), so no add-on, extension, plugin or catalog of either is lost, nor any 18+ mark.
      */
     fun mergeSettings(local: Map<String, JSONObject>, remote: Map<String, JSONObject>): Map<String, JSONObject> {
         val out = LinkedHashMap(local)
-        for ((k, r) in remote) {
-            val l = local[k]
-            out[k] = when {
-                l == null -> r
-                l.has("set") && r.has("set") -> {
-                    val all = LinkedHashSet<String>()
-                    for (a in listOf(r.getJSONArray("set"), l.getJSONArray("set"))) for (i in 0 until a.length()) all += a.getString(i)
-                    JSONObject().put("set", JSONArray(all.sorted()))
-                }
-                k in LINE_LISTS && l.has("s") && r.has("s") ->
-                    JSONObject().put("s", (r.getString("s").lines() + l.getString("s").lines()).filter { it.isNotBlank() }.distinct().joinToString("\n"))
-                l.has("s") && r.has("s") && r.getString("s").trimStart().startsWith("{") && l.getString("s").trimStart().startsWith("{") -> {
-                    val joined = runCatching {
-                        val o = JSONObject(l.getString("s"))
-                        val ro = JSONObject(r.getString("s"))
-                        for (rk in ro.keys()) o.put(rk, ro.get(rk))
-                        JSONObject().put("s", o.toString())
-                    }.getOrNull()
-                    joined ?: r
-                }
-                else -> r
-            }
-        }
+        for ((k, r) in remote) out[k] = local[k]?.let { l -> join(k, l, r) } ?: r
         return out
     }
 
@@ -96,9 +98,11 @@ internal object SyncMerge {
 /**
  * Keeping this TV in step with the Zephyr TV account it's linked to (see ZtvAccount): its users and their avatars,
  * the account's settings, and for each user what they watched and where they got to. Each kept as the site last
- * had it (in files/sync), to merge with (see SyncMerge). What stays with each TV: its PIN and locks, its apps' order
- * and names, its TV inputs, its screensaver folder, and for now the extensions and Nuvio plugins (packages each TV
- * installs). Network: off the UI thread.
+ * had it (in files/sync), to merge with (see SyncMerge). The extensions and Nuvio plugins too: which, their order, on
+ * or off, 18+, their settings; each TV then installs those it's missing and removes those removed elsewhere (see
+ * applyRemovals, and refreshExtensions after a sync). What stays with each TV: its PIN and locks, its apps' order and names, its TV inputs, its
+ * screensaver folder. What the extensions and plugins keep for themselves (their storage) is a document of its own.
+ * Trakt never: each user signs in to it on each TV (see offerTrakt). Network: off the UI thread.
  */
 internal object Sync {
     /** What changed here: the settings (the home screen is built again), the users, what they watched. */
@@ -119,8 +123,7 @@ internal object Sync {
         K.USERS, K.USER, K.SORT, K.ORDER, K.ROW_HIDDEN, K.ROW_ALIGN, K.NAMES, K.HIDDEN_WATCH,
         K.LOCK_ON, K.ADULT_ON, K.ADULT_FOREVER, K.ADULT_APP, K.ADULT_PLACE,
         K.SS_FOLDER, K.TV_APP, K.INPUTS_MODE, K.INPUTS_PINNED, K.INPUTS_IN_APPS,
-        K.EXT_ORDER, K.EXT_OFF, K.EXT_ADULT, K.EXT_SOURCES, K.EXT_REPOS, K.EXT_COLLECT, K.EXT_OWN, K.EXT_APP, K.EXT_OPTIONS,
-        K.NUVIO_REPOS_OFF, K.NUVIO_REPOS, K.NUVIO_ON, K.NUVIO_OFF, K.NUVIO_ADULT, K.NUVIO_OPTIONS, K.NUVIO_ORDER,
+        K.TORRENT, // the engine's cache and upload: each TV's own storage and network
     )
 
     /**
@@ -162,6 +165,8 @@ internal object Sync {
         val users = syncUsers(a, token, state.optJSONArray("users") ?: JSONArray(), first)
         noteTrakt(a)
         val shownBefore = shown(a)
+        val extBefore = lines(a.prefs.getString(K.EXT_ORDER, null))
+        val reposBefore = lines(a.prefs.getString(K.NUVIO_REPOS, null))
         val synced = syncDoc(token, "settings", revs, File(a.syncDir(), "settings.json"), first) { merge ->
             val local = SyncMerge.toMap(JSONObject().apply {
                 for ((k, v) in a.prefs.all) if (k in KEYS) Backup.encode(v)?.let { put(k, it) }
@@ -174,6 +179,18 @@ internal object Sync {
             merged
         }
         val settings = synced && shown(a) != shownBefore
+        if (settings) applyRemovals(a, extBefore, reposBefore)
+        // What the extensions and plugins keep (their sign-ins, their lists): a site that doesn't know it yet says no,
+        // and the rest of the sync goes on.
+        runCatching {
+            syncDoc(token, "storage", revs, File(a.syncDir(), "storage.json"), first) { merge ->
+                val local = Backup.storageToSync(a.filesDir).mapValues { JSONObject().put("s", it.value) }
+                val merged = merge(local) ?: return@syncDoc local
+                for (path in local.keys - merged.keys) Backup.writeStorage(a.filesDir, path, null) // removed elsewhere
+                for ((path, v) in merged) if (local[path]?.let { SyncMerge.same(it, v) } != true) Backup.writeStorage(a.filesDir, path, v.optString("s"))
+                merged
+            }
+        }.onFailure { if (it is ZtvAccount.Unlinked) throw it; warn("sync: extensions' storage not synced ($it)") }
         var data = false
         for (u in a.users()) {
             val sid = u.sid ?: continue
@@ -214,7 +231,7 @@ internal object Sync {
             First.CLOUD -> { _, r -> r }
             First.DEVICE -> { mine, _ -> mine }
             First.MERGE -> if (key == "settings") SyncMerge::mergeSettings else { mine, r -> SyncMerge.merge(emptyMap(), mine, r, SyncMerge::newer) }
-            null -> { mine, r -> SyncMerge.merge(base, mine, r, prefer) }
+            null -> { mine, r -> SyncMerge.merge(base, mine, r, prefer, if (key == "settings") SyncMerge::join else null) }
         }
         var changed = false
         repeat(3) {
@@ -230,6 +247,20 @@ internal object Sync {
             remote = SyncMerge.toMap(now)
         }
         return changed
+    }
+
+    private fun lines(s: String?) = s?.lines()?.filter { it.isNotBlank() }?.toSet().orEmpty()
+
+    /**
+     * The extensions and Nuvio repositories that were here before the sync ([extBefore], [reposBefore]) and that the
+     * account's settings no longer have: removed elsewhere, so removed here too, with their files. Those the account
+     * has and this TV hasn't are installed afterwards (see syncNow: refreshExtensions).
+     */
+    private fun applyRemovals(a: MainActivity, extBefore: Set<String>, reposBefore: Set<String>) {
+        val ext = lines(a.prefs.getString(K.EXT_ORDER, null))
+        for (id in extBefore - ext) if (Extensions.validId(id)) Extensions.remove(a.filesDir, id)
+        val repos = lines(a.prefs.getString(K.NUVIO_REPOS, null))
+        for (url in reposBefore - repos) Nuvio.forget(a.filesDir, url)
     }
 
     private fun saveBase(f: File, rev: Int, data: Map<String, JSONObject>) {
@@ -364,7 +395,11 @@ internal fun MainActivity.syncNow(first: Sync.First? = null, then: ((Sync.Result
             val result = r.getOrNull()
             if (result != null) {
                 offerTrakt() // users with Trakt on another TV: connect it here too
-                if (result.settings) Sync.recreatePending = true
+                if (result.settings) {
+                    Sync.recreatePending = true
+                    refreshExtensions() // the account's extensions missing here, installed
+                    refreshPlugins() // and its plugin repositories, read
+                }
                 if (result.users || result.data) usersChanged() // in place
                 if (then == null) syncShow()
             }

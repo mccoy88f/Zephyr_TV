@@ -16,7 +16,9 @@ import org.json.JSONObject
  *
  * Not in it: passing state (the last weather reading, update checks); the PIN, never ("pin" only says that the TV
  * had one: a restore then asks for a new PIN, see needsPin); remote access and WARP (their address, token and
- * account belong to one TV); photos used as wallpapers. The locks' switches are in it, so they come back on. With each user's data too ("data": what they watched, where they
+ * account belong to one TV); photos used as wallpapers. The torrent engine's settings are in it (K.TORRENT, as Zephyr TV
+ * last read them from the engine: handed back to it after a restore, see applyTorrentBackup), and the subtitle language
+ * last picked in the player ("player", from the player's own file). The locks' switches are in it, so they come back on. With each user's data too ("data": what they watched, where they
  * got to), not their Trakt account: only who had one, and its name (its keys never: each is asked to sign in again after
  * a restore, as the PIN is chosen again).
  */
@@ -32,6 +34,7 @@ internal object Backup {
         K.WEATHER, K.WX_UNIT, K.GEO_MANUAL, K.GEO_CITY, K.GEO_LAT, K.GEO_LON,
         K.SS_FOLDER, K.CLOCK_24, K.STATUS_BAR, K.NIGHT, K.NIGHT_FROM, K.NIGHT_TO, K.DIRECT_KEYS,
         K.EPG_URL, K.CHANNEL_LOGOS, K.PLAY_CHANNELS, K.TV_APP, K.CHANNEL_ORDER, K.CHANNEL_NUMBERS, K.INPUTS_MODE, K.INPUTS_PINNED, K.INPUTS_IN_APPS,
+        K.TORRENT,
     )
 
     /** A user's files a backup carries, from their folder (see vodDir): what they watched and where they got to. */
@@ -101,6 +104,41 @@ internal object Backup {
             }
         }
         return n
+    }
+
+    /** The most one storage file may take to be synced, and all of them together (the account keeps 3 MB a document). */
+    private const val STORAGE_FILE_MAX = 256L * 1024
+    private const val STORAGE_SYNC_MAX = 2L * 1024 * 1024
+
+    /**
+     * What the extensions and the plugins keep for themselves under [files], {path: text}, as sync carries it: a file
+     * too large is left out, and so are the last ones past the total.
+     */
+    internal fun storageToSync(files: File): Map<String, String> {
+        val out = LinkedHashMap<String, String>()
+        var used = 0L
+        listOf(File(files, "extension-data"), File(files, "nuvio")).forEach { top ->
+            top.listFiles().orEmpty().filter { it.isDirectory }.sortedBy { it.name }.forEach { dir ->
+                dir.listFiles().orEmpty().filter { it.isFile && it.length() <= STORAGE_FILE_MAX }.sortedBy { it.name }.forEach { f ->
+                    val path = f.relativeTo(files).invariantSeparatorsPath
+                    if (STORAGE.any { it.matches(path) } && used + f.length() <= STORAGE_SYNC_MAX)
+                        runCatching { f.readText() }.getOrNull()?.let { out[path] = it; used += f.length() }
+                }
+            }
+        }
+        return out
+    }
+
+    /** A storage file (see STORAGE) under [files] written with [text], or removed (null); false for any other path. */
+    internal fun writeStorage(files: File, path: String, text: String?): Boolean {
+        if (STORAGE.none { it.matches(path) }) return false
+        val f = File(files, path)
+        if (text == null) return f.delete() || !f.exists()
+        if (runCatching { JSONObject(text) }.isFailure) return false
+        f.parentFile?.mkdirs()
+        val part = File(f.path + ".part")
+        part.writeText(text)
+        return part.renameTo(f)
     }
 
     /**
@@ -191,8 +229,11 @@ internal object Backup {
     private fun withSource(prefs: SharedPreferences) =
         runCatching { JSONObject(prefs.getString(K.EXT_SOURCES, null) ?: "{}").keys().asSequence().toSet() }.getOrDefault(emptySet())
 
-    /** [prefs]' settings (KEYS), and with [files] and [users] their data (see exportData) and the extras (see exportExtras). */
-    fun export(prefs: SharedPreferences, files: File? = null, users: List<String> = emptyList()): String {
+    /**
+     * [prefs]' settings (KEYS), and with [files] and [users] their data (see exportData) and the extras (see exportExtras);
+     * with [player] (the player's own preferences), the subtitle language last picked.
+     */
+    fun export(prefs: SharedPreferences, files: File? = null, users: List<String> = emptyList(), player: SharedPreferences? = null): String {
         val values = JSONObject()
         for ((key, value) in prefs.all) {
             if (key !in KEYS) continue
@@ -201,6 +242,7 @@ internal object Backup {
         val root = JSONObject().put("app", "zephyr").put("format", FORMAT).put("prefs", values).put("pin", prefs.contains(K.PIN))
         if (files != null) root.put("data", exportData(files, users)).put("extras", exportExtras(files, withSource(prefs)))
             .put("trakt", exportTrakt(files, users))
+        player?.getString(PlayerActivity.TEXT_LANG, null)?.let { root.put("player", JSONObject().put(PlayerActivity.TEXT_LANG, it)) }
         return root.toString(2)
     }
 
@@ -256,7 +298,7 @@ internal object Backup {
      * [needsPin]) needs [newPin], the new one already hashed; it replaces the TV's PIN. Returns how many settings it
      * set; throws [IllegalArgumentException] for a file that isn't a Zephyr TV backup.
      */
-    fun restore(prefs: SharedPreferences, json: String, files: File? = null, newPin: String? = null): Int {
+    fun restore(prefs: SharedPreferences, json: String, files: File? = null, newPin: String? = null, player: SharedPreferences? = null): Int {
         val root = read(json)
         val pin = needsPin(root)
         require(!pin || newPin != null) { "a new PIN first" }
@@ -275,7 +317,12 @@ internal object Backup {
         // The users that had Trakt on the TV that made it, and don't here: asked to sign in again once it's back.
         val trakt = if (files != null) root.optJSONObject("trakt")?.let { traktToConnect(files, it) } else null
         if (trakt != null && trakt.length() > 0) edit.putString(K.TRAKT_PENDING, trakt.toString()) else edit.remove(K.TRAKT_PENDING)
+        // The torrent engine's settings: handed to the engine once it answers (see applyTorrentBackup).
+        if (values.has(K.TORRENT)) edit.putBoolean(K.TORRENT_PENDING, true) else edit.remove(K.TORRENT_PENDING)
         edit.apply()
+        if (player != null) root.optJSONObject("player")?.takeIf { it.has(PlayerActivity.TEXT_LANG) }?.let {
+            player.edit().putString(PlayerActivity.TEXT_LANG, it.optString(PlayerActivity.TEXT_LANG)).commit()
+        }
         if (files != null) {
             root.optJSONObject("data")?.let { restoreData(files, it) }
             root.optJSONObject("extras")?.let { restoreExtras(files, it) }

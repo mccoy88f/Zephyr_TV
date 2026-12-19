@@ -46,7 +46,7 @@ class SyncMergeTest {
     }
 
     @Test fun settingsFirstSyncTakesTheAccounts() {
-        val out = SyncMerge.merge(emptyMap(), mapOf("theme" to JSONObject().put("s", "light")), mapOf("theme" to JSONObject().put("s", "dark"))) { _, r -> r }
+        val out = SyncMerge.merge(emptyMap(), mapOf("theme" to JSONObject().put("s", "light")), mapOf("theme" to JSONObject().put("s", "dark")), { _, r -> r })
         assertEquals("dark", out.getValue("theme").getString("s"))
     }
 
@@ -67,5 +67,30 @@ class SyncMergeTest {
         assertEquals(2, out.getValue(K.ADDONS_OFF).getJSONArray("set").length())
         assertEquals("dark", out.getValue("theme").getString("s")) // the account's wins
         assertTrue(out.getValue("only_here").getBoolean("b")) // this TV's own stays
+    }
+
+    @Test fun extensionsPluginsAndTheir18PlusMarksAreSynced() {
+        for (k in listOf(K.EXT_ORDER, K.EXT_OFF, K.EXT_ADULT, K.EXT_OPTIONS, K.EXT_SOURCES, K.NUVIO_REPOS, K.NUVIO_ADULT,
+                K.NUVIO_OPTIONS, K.NUVIO_ORDER, K.ADULT_ADDONS)) assertTrue(k, k in Sync.KEYS)
+        assertTrue(K.TORRENT !in Sync.KEYS) // in backups, each TV's own
+    }
+
+    @Test fun listsNewToBothSidesAreJoinedNotReplaced() {
+        // Two TVs that kept their extensions to themselves until now: neither loses any, nor any 18+ mark.
+        val local = mapOf(K.EXT_ORDER to JSONObject().put("s", "a\nb"), K.EXT_ADULT to JSONObject().put("set", org.json.JSONArray(listOf("b"))),
+            "theme" to JSONObject().put("s", "light"))
+        val remote = mapOf(K.EXT_ORDER to JSONObject().put("s", "c\na"), K.EXT_ADULT to JSONObject().put("set", org.json.JSONArray(listOf("c"))),
+            "theme" to JSONObject().put("s", "dark"))
+        val base = mapOf("theme" to JSONObject().put("s", "blue"))
+        val out = SyncMerge.merge(base, local, remote, { l, _ -> l }, SyncMerge::join)
+        assertEquals("c\na\nb", out.getValue(K.EXT_ORDER).getString("s"))
+        assertEquals(2, out.getValue(K.EXT_ADULT).getJSONArray("set").length())
+        assertEquals("light", out.getValue("theme").getString("s")) // not a list: as before
+    }
+
+    @Test fun anExtensionRemovedElsewhereGoesHereToo() {
+        val base = mapOf(K.EXT_ORDER to JSONObject().put("s", "a\nb"))
+        val out = SyncMerge.merge(base, base, mapOf(K.EXT_ORDER to JSONObject().put("s", "a")), { l, _ -> l }, SyncMerge::join)
+        assertEquals("a", out.getValue(K.EXT_ORDER).getString("s"))
     }
 }

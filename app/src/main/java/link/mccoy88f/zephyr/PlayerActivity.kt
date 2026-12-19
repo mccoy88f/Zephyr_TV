@@ -189,7 +189,8 @@ class PlayerActivity : Activity() {
     private lateinit var lines: LinearLayout // the stream and audio lines, the buttons as tall as both
 
     /** The audio and subtitle languages picked, for every channel: a file only this process writes (see pick). */
-    private val choices by lazy { getSharedPreferences(CHOICES_FILE, MODE_PRIVATE) }
+    @Suppress("DEPRECATION") // read again from disk: a backup put back (see Backup.restore) writes it from the home screen's process
+    private val choices by lazy { getSharedPreferences(CHOICES_FILE, MODE_MULTI_PROCESS) }
 
     /**
      * The home screen's preferences, read again whenever the file changed (it's written in the other process): the
@@ -2590,8 +2591,8 @@ class PlayerActivity : Activity() {
         private const val VOD_STUCK_MS = 30_000L // a film's stream buffering longer than this: the next
         private const val TORRENT_STUCK_MS = 120_000L // ...a torrent's, which waits for its peers' pieces, this long
         private const val TORRENT_READ_MS = 100_000 // a torrent's read waits this long (the engine gives up at 90 s)
-        private const val CHOICES_FILE = "player" // not K.FILE: the home screen's process writes that one whole
-        private const val TEXT_LANG = "text_lang" // "" for off; none for the stream's own choice
+        internal const val CHOICES_FILE = "player" // not K.FILE: the home screen's process writes that one whole
+        internal const val TEXT_LANG = "text_lang" // "" for off; none for the stream's own choice; in backups
         private const val BANNER_MS = 5000L
         private const val HARD_SEEK_MS = 400L // a Dolby or DTS stream's seek, once the keys stop (see hardSeek)
         private const val NEXT_IN = 10 // seconds before the next episode starts by itself

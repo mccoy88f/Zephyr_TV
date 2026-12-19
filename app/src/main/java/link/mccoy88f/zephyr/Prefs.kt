@@ -94,6 +94,8 @@ internal object K {
     const val TRAKT_ASKED = "trakt_asked" // JSON: account user id to the Trakt name this TV already offered to connect (see offerTrakt)
     const val TRAKT_OFFER = "trakt_offer" // JSON: user id to Trakt name, still to offer on this TV (see offerTrakt)
     const val TRAKT_PENDING = "trakt_pending" // JSON: user id to Trakt name, to sign in again after a restore (see reconnectTrakt); never in backups
+    const val TORRENT = "torrent" // JSON: the torrent engine's settings as last read or set here, for backups (the engine keeps them)
+    const val TORRENT_PENDING = "torrent_pending" // restored from a backup, still to hand to the engine (see applyTorrentBackup); never in backups
     const val DOWNLOAD_FOLDER = "download_folder" // where Download saves: app, downloads, movies or vol:<path> (see Downloads)
     const val ASPECT = "aspect" // the player's picture: fit, zoom (fill, cropped) or stretch (see aspectMode)
     const val MATCH_FRAME_RATE = "match_frame_rate" // the screen's refresh rate switched to the film's frame rate (see matchFrameRate)

@@ -345,6 +345,7 @@ class MainActivity : Activity() {
             ui.removeCallbacks(playingTick)
         }
         refreshExtensions() // the preinstalled ones, and a newer version of each, once a day
+        applyTorrentBackup() // a restored backup's torrent settings, to the engine once it's there
         refreshDownloads() // the top bar's Download icon and the cards' marks, live while one goes
         showWeather()
         ui.removeCallbacks(weatherTick)

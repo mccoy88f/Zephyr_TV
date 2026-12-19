@@ -7,13 +7,16 @@ import { profiles, syncDocs } from "@/db/schema";
 /** The most a document may hold: 5000 watched marks fit well within it. */
 export const MAX_DOC = 3 * 1024 * 1024;
 
-/** A document's key: the account's settings, or a user's watched titles or progress (their profile's id). */
-const KEY = /^(settings|(watched|progress):[0-9a-f-]{36})$/;
+/**
+ * A document's key: the account's settings, what its extensions and plugins keep for themselves (storage), or a
+ * user's watched titles or progress (their profile's id).
+ */
+const KEY = /^(settings|storage|(watched|progress):[0-9a-f-]{36})$/;
 
 /** [key] if it's one the account may keep: a user's, only of its own users. */
 export async function validKey(accountId: string, key: string) {
   if (!KEY.test(key)) return false;
-  if (key === "settings") return true;
+  if (key === "settings" || key === "storage") return true;
   const [p] = await db.select({ id: profiles.id }).from(profiles).where(and(eq(profiles.id, key.split(":")[1]), eq(profiles.accountId, accountId)));
   return !!p;
 }

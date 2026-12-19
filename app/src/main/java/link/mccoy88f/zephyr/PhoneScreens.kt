@@ -217,7 +217,7 @@ internal fun MainActivity.showBackup() {
 
 /** A backup of this TV, made now, and the line that names the extensions too large to be in it (empty when none). */
 private fun MainActivity.makeBackup(): Pair<String, String> {
-    val json = Backup.export(prefs, filesDir, users().map { it.id })
+    val json = Backup.export(prefs, filesDir, users().map { it.id }, playerChoices())
     val names = Backup.skipped(json).map { Extensions.installed(filesDir, it)?.name ?: it }
     return json to if (names.isEmpty()) "" else getString(R.string.backup_skipped, names.joinToString(", "))
 }
@@ -275,7 +275,7 @@ internal fun MainActivity.restoreBackup(text: String, status: TextView? = null):
         return 200 to getString(R.string.phone_restore_pin)
     }
     val n = try {
-        Backup.restore(prefs, text, filesDir)
+        Backup.restore(prefs, text, filesDir, player = playerChoices())
     } catch (e: Exception) {
         warn("restore failed ($e)")
         return 400 to getString(R.string.phone_restore_bad)
@@ -284,6 +284,10 @@ internal fun MainActivity.restoreBackup(text: String, status: TextView? = null):
     restartAfterRestore(2000)
     return 200 to getString(R.string.phone_restore_done, n)
 }
+
+/** The player's own preferences (the subtitle language last picked), as a backup carries them. */
+@Suppress("DEPRECATION")
+private fun MainActivity.playerChoices() = getSharedPreferences(PlayerActivity.CHOICES_FILE, android.content.Context.MODE_MULTI_PROCESS)
 
 /** The home screen again with the restored settings, back on the backup row, after [delayMs]. */
 private fun MainActivity.restartAfterRestore(delayMs: Long) = ui.postDelayed({
@@ -296,7 +300,7 @@ private fun MainActivity.restoreWithNewPin(text: String) {
     if (settingsScrim.visibility != android.view.View.VISIBLE) showPanel()
     choosePin(getString(R.string.restore_pin_title), { showBackup() }) { hash ->
         netIo.execute {
-            val n = runCatching { Backup.restore(prefs, text, filesDir, hash) }
+            val n = runCatching { Backup.restore(prefs, text, filesDir, hash, playerChoices()) }
                 .onFailure { warn("restore failed ($it)") }.getOrNull()
             ui.post {
                 if (n == null) return@post toast(R.string.phone_restore_bad)

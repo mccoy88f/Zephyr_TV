@@ -13,6 +13,14 @@ Write every entry in ASD-STE100 Simplified Technical English:
 
 Put changes that are not released under `## Unreleased`. Rename that heading to the version number when you release.
 
+## 4.9.0
+
+- Sync now includes extensions and Nuvio plugins: which ones, their order, on or off, 18+ and their settings.
+- A TV that syncs installs the extensions and plugin repositories that it does not have. It removes the ones that another TV removed.
+- An add-on, extension or plugin repository marked 18+ on the account stays 18+ on every TV.
+- Sync also includes the data that extensions and plugins keep, for example a sign-in. Trakt stays separate for each user.
+- A backup now includes the **Torrent engine** settings and the subtitle language. After a restore, Zephyr TV gives the settings to the engine.
+
 ## 4.8.0
 
 - Select a film or series in Continue Playing to resume it directly. Hold OK and select **Details** to open its page.
