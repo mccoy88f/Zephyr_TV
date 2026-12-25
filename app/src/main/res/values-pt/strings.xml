@@ -1,7 +1,7 @@
 <resources>
     <!-- App & General -->
     <string name="app_name">Zephyr TV</string>
-    <string name="override_desc">Abre o Zephyr TV sempre que a tela inicial do Google TV aparece, para que o botão Home chegue aqui.</string>
+    <string name="override_desc">Abre o Zephyr TV sempre que a tela inicial da TV aparece, para que o botão Home chegue aqui.</string>
 
     <!-- Top bar & Accessibility descriptions -->
     <string name="network_settings">Configurações de rede</string>
@@ -287,7 +287,7 @@
     <string name="plume_press_change">Zephyr TV: pressione para mudar</string>
     <string name="setup_home">Configurar o botão Home</string>
     <string name="preview_home_setup">Ver as janelas da configuração do Home</string>
-    <string name="setup_step">Passo %1$d de 3</string>
+    <string name="setup_step">Passo %1$d de %2$d</string>
     <string name="setup_role_title">Torne o Zephyr TV sua tela inicial</string>
     <string name="setup_role_body">O Android vai perguntar qual app usar como tela inicial. Escolha o Zephyr TV.</string>
     <string name="setup_test_title">Pressione Home no controle remoto</string>
@@ -307,6 +307,25 @@
     <string name="setup_try_again">Tentar de novo</string>
     <string name="setup_close">Fechar</string>
     <string name="setup_done">Concluído</string>
+    <string name="home_remote_intro_fire">Como o controle remoto funciona com o Zephyr TV em um Fire TV.\n\nO Fire OS reserva o botão Home para si: o serviço do botão Home abre o Zephyr TV assim que a tela inicial da Amazon aparece. Ela pode ser vista por um instante.</string>
+    <string name="setup_device_fire_title">Este é um Fire TV (%1$s)</string>
+    <string name="setup_device_fire_body">O Fire OS não permite trocar o launcher. O Zephyr TV pode abrir sozinho sempre que a tela inicial da Amazon aparece. A configuração tenta primeiro sem ADB, depois com ADB a partir desta TV e por fim de um computador.</string>
+    <string name="setup_device_google_title">Este dispositivo tem Google TV (%1$s)</string>
+    <string name="setup_device_google_body">O Google TV mantém o próprio launcher. O serviço do botão Home abre o Zephyr TV no lugar dele. A configuração tenta primeiro sem ADB, depois com ADB a partir deste dispositivo e por fim de um computador.</string>
+    <string name="setup_device_android_title">Este é um dispositivo Android (%1$s)</string>
+    <string name="setup_device_android_body">O Android pode deixar você escolher a tela inicial. A configuração tenta isso primeiro, depois os outros métodos, e para no primeiro que funcionar.</string>
+    <string name="setup_service_body_fire">As configurações de acessibilidade vão abrir. Se aparecer \"Zephyr TV: botão Home\", ative e pressione Voltar para retornar aqui. Muitos Fire TV não o mostram: pressione Voltar e a configuração segue para o próximo método.</string>
+    <string name="setup_restricted_title">Permita o botão Home do Zephyr TV</string>
+    <string name="setup_restricted_body">O Android bloqueia a chave para apps instalados fora da Play Store. Em Informações do app, selecione \"Permitir configurações restritas\": em alguns dispositivos fica no menu ⋮. Depois pressione Voltar para retornar aqui.</string>
+    <string name="setup_open_app_info">Abrir Informações do app</string>
+    <string name="setup_next_way">Tentar o próximo método</string>
+    <string name="setup_adb_here_title">Desbloqueie a partir deste dispositivo</string>
+    <string name="setup_adb_here_body_fire">Não precisa de computador.\n1. Em Configurações → Meu Fire TV → Opções do desenvolvedor, ative a depuração ADB. Se elas não aparecem, abra Sobre e pressione OK sete vezes no nome do seu Fire TV.\n2. Volte aqui e selecione Conectar.\n3. Quando a TV pedir para permitir a depuração, selecione OK.</string>
+    <string name="setup_adb_here_body">Não precisa de computador.\n1. Nas Opções do desenvolvedor, ative a depuração USB ou pela rede. Se elas não aparecem, abra Sobre nas configurações e pressione OK sete vezes no número da versão.\n2. Volte aqui e selecione Conectar.\n3. Quando o dispositivo pedir para permitir a depuração, aceite.</string>
+    <string name="setup_adb_here_failed">Não funcionou: a depuração pode estar desativada ou não foi permitida.</string>
+    <string name="setup_adb_here_wait">Conectando. Se o dispositivo pedir para permitir a depuração, aceite em até um minuto.</string>
+    <string name="setup_open_developer">Abrir Opções do desenvolvedor</string>
+    <string name="setup_connect">Conectar</string>
     <string name="whats_new_title">Novidades do %1$s</string>
     <string name="updates_notes_loading">Carregando as novidades…</string>
     <string name="updates_version">Versão %1$s</string>

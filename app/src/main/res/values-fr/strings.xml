@@ -1,7 +1,7 @@
 <resources>
     <!-- App & General -->
     <string name="app_name">Zephyr TV</string>
-    <string name="override_desc">Ouvre Zephyr TV chaque fois que l\'écran d\'accueil de Google TV apparaît, pour que le bouton Accueil mène ici.</string>
+    <string name="override_desc">Ouvre Zephyr TV chaque fois que l\'écran d\'accueil du téléviseur apparaît, pour que le bouton Accueil mène ici.</string>
 
     <!-- Top bar & Accessibility descriptions -->
     <string name="network_settings">Paramètres réseau</string>
@@ -287,7 +287,7 @@
     <string name="plume_press_change">Zephyr TV : appuyez pour changer</string>
     <string name="setup_home">Configurer le bouton Accueil</string>
     <string name="preview_home_setup">Aperçu de la configuration de l\'Accueil</string>
-    <string name="setup_step">Étape %1$d sur 3</string>
+    <string name="setup_step">Étape %1$d sur %2$d</string>
     <string name="setup_role_title">Faites de Zephyr TV votre écran d\'accueil</string>
     <string name="setup_role_body">Android va vous demander quelle appli utiliser comme écran d\'accueil. Choisissez Zephyr TV.</string>
     <string name="setup_test_title">Appuyez sur Accueil sur la télécommande</string>
@@ -307,6 +307,25 @@
     <string name="setup_try_again">Réessayer</string>
     <string name="setup_close">Fermer</string>
     <string name="setup_done">Terminé</string>
+    <string name="home_remote_intro_fire">Comment la télécommande fonctionne avec Zephyr TV sur un Fire TV.\n\nFire OS garde le bouton Accueil pour lui : le service du bouton Accueil ouvre Zephyr TV dès que l\'écran d\'accueil d\'Amazon apparaît. Il peut se voir un instant.</string>
+    <string name="setup_device_fire_title">Ceci est un Fire TV (%1$s)</string>
+    <string name="setup_device_fire_body">Fire OS ne permet pas de changer de launcher. Zephyr TV peut s\'ouvrir tout seul chaque fois que l\'écran d\'accueil d\'Amazon apparaît. La configuration essaie d\'abord sans ADB, puis avec ADB depuis ce téléviseur, et enfin depuis un ordinateur.</string>
+    <string name="setup_device_google_title">Cet appareil a Google TV (%1$s)</string>
+    <string name="setup_device_google_body">Google TV garde son launcher. Le service du bouton Accueil ouvre Zephyr TV à sa place. La configuration essaie d\'abord sans ADB, puis avec ADB depuis cet appareil, et enfin depuis un ordinateur.</string>
+    <string name="setup_device_android_title">Ceci est un appareil Android (%1$s)</string>
+    <string name="setup_device_android_body">Android peut vous laisser choisir l\'écran d\'accueil. La configuration essaie cela d\'abord, puis les autres méthodes, et s\'arrête à la première qui fonctionne.</string>
+    <string name="setup_service_body_fire">Les paramètres d\'accessibilité vont s\'ouvrir. Si vous voyez \"Zephyr TV : bouton Accueil\", activez-le, puis appuyez sur Retour. Beaucoup de Fire TV ne l\'affichent pas : appuyez sur Retour et la configuration passe à la méthode suivante.</string>
+    <string name="setup_restricted_title">Autorisez le bouton Accueil de Zephyr TV</string>
+    <string name="setup_restricted_body">Android bloque l\'interrupteur pour les applis installées hors du Play Store. Dans Infos sur l\'appli, sélectionnez \"Autoriser les paramètres restreints\" : sur certains appareils, c\'est dans le menu ⋮. Appuyez ensuite sur Retour pour revenir ici.</string>
+    <string name="setup_open_app_info">Ouvrir Infos sur l\'appli</string>
+    <string name="setup_next_way">Essayer la méthode suivante</string>
+    <string name="setup_adb_here_title">Débloquez-le depuis cet appareil</string>
+    <string name="setup_adb_here_body_fire">Pas besoin d\'ordinateur.\n1. Dans Paramètres → Ma Fire TV → Options pour les développeurs, activez le débogage ADB. Si ces options manquent, ouvrez À propos et appuyez sept fois sur OK sur le nom de votre Fire TV.\n2. Revenez ici et sélectionnez Connecter.\n3. Quand le téléviseur demande d\'autoriser le débogage, sélectionnez OK.</string>
+    <string name="setup_adb_here_body">Pas besoin d\'ordinateur.\n1. Dans les Options pour les développeurs, activez le débogage USB ou réseau. Si elles manquent, ouvrez À propos dans les paramètres et appuyez sept fois sur OK sur le numéro de build.\n2. Revenez ici et sélectionnez Connecter.\n3. Quand l\'appareil demande d\'autoriser le débogage, acceptez.</string>
+    <string name="setup_adb_here_failed">Cela n\'a pas fonctionné : le débogage est peut-être désactivé ou n\'a pas été autorisé.</string>
+    <string name="setup_adb_here_wait">Connexion en cours. Si l\'appareil demande d\'autoriser le débogage, acceptez dans la minute.</string>
+    <string name="setup_open_developer">Ouvrir les Options pour les développeurs</string>
+    <string name="setup_connect">Connecter</string>
     <string name="whats_new_title">Nouveautés de la version %1$s</string>
     <string name="updates_notes_loading">Chargement des nouveautés…</string>
     <string name="updates_version">Version %1$s</string>

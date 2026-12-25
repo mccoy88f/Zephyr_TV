@@ -1,7 +1,7 @@
 <resources>
     <!-- App & General -->
     <string name="app_name">Zephyr TV</string>
-    <string name="override_desc">Apre Zephyr TV ogni volta che appare la schermata iniziale di Google TV, così il tasto Home porta qui.</string>
+    <string name="override_desc">Apre Zephyr TV ogni volta che appare la schermata Home del TV, così il tasto Home porta qui.</string>
 
     <!-- Top bar & Accessibility descriptions -->
     <string name="network_settings">Impostazioni di rete</string>
@@ -287,7 +287,7 @@
     <string name="plume_press_change">Zephyr TV: premi per cambiare</string>
     <string name="setup_home">Configura il tasto Home</string>
     <string name="preview_home_setup">Anteprima finestre di configurazione Home</string>
-    <string name="setup_step">Passo %1$d di 3</string>
+    <string name="setup_step">Passo %1$d di %2$d</string>
     <string name="setup_role_title">Usa Zephyr TV come schermata Home</string>
     <string name="setup_role_body">Android ti chiederà quale app usare come schermata Home. Scegli Zephyr TV.</string>
     <string name="setup_test_title">Premi Home sul telecomando</string>
@@ -307,6 +307,25 @@
     <string name="setup_try_again">Riprova</string>
     <string name="setup_close">Chiudi</string>
     <string name="setup_done">Fatto</string>
+    <string name="home_remote_intro_fire">Come il telecomando funziona con Zephyr TV su Fire TV.\n\nFire OS tiene per sé il tasto Home: il servizio del tasto Home apre Zephyr TV appena appare la Home di Amazon, che può vedersi per un attimo.</string>
+    <string name="setup_device_fire_title">Questo è un Fire TV (%1$s)</string>
+    <string name="setup_device_fire_body">Fire OS non permette di cambiare il launcher. Zephyr TV può però aprirsi da solo ogni volta che appare la Home di Amazon. La configurazione prova prima senza ADB, poi con ADB da questo TV e infine da un computer.</string>
+    <string name="setup_device_google_title">Questo dispositivo ha Google TV (%1$s)</string>
+    <string name="setup_device_google_body">Google TV mantiene il suo launcher. Il servizio del tasto Home apre Zephyr TV al suo posto. La configurazione prova prima senza ADB, poi con ADB da questo dispositivo e infine da un computer.</string>
+    <string name="setup_device_android_title">Questo è un dispositivo Android (%1$s)</string>
+    <string name="setup_device_android_body">Android può farti scegliere la schermata Home. La configurazione prova prima così, poi con gli altri metodi, e si ferma al primo che funziona.</string>
+    <string name="setup_service_body_fire">Si apriranno le impostazioni di Accessibilità. Se vedi \"Zephyr TV: tasto Home\", attivalo, poi premi Indietro per tornare qui. Molti Fire TV non lo elencano: premi Indietro e la configurazione passa al metodo successivo.</string>
+    <string name="setup_restricted_title">Consenti il tasto Home di Zephyr TV</string>
+    <string name="setup_restricted_body">Android blocca l\'interruttore per le app installate fuori dal Play Store. In Informazioni app seleziona \"Consenti impostazioni con limitazioni\": su alcuni dispositivi è nel menu ⋮. Poi premi Indietro per tornare qui.</string>
+    <string name="setup_open_app_info">Apri Informazioni app</string>
+    <string name="setup_next_way">Prova il metodo successivo</string>
+    <string name="setup_adb_here_title">Sbloccalo da questo dispositivo</string>
+    <string name="setup_adb_here_body_fire">Non serve un computer.\n1. In Impostazioni → La mia Fire TV → Opzioni sviluppatore attiva Debug ADB. Se Opzioni sviluppatore non c\'è, apri Informazioni e premi OK sette volte sul nome del tuo Fire TV.\n2. Torna qui e seleziona Connetti.\n3. Quando il TV chiede di consentire il debug, seleziona OK.</string>
+    <string name="setup_adb_here_body">Non serve un computer.\n1. Nelle Opzioni sviluppatore attiva Debug USB o Debug di rete. Se Opzioni sviluppatore non c\'è, apri Informazioni nelle impostazioni e premi OK sette volte sul numero di build.\n2. Torna qui e seleziona Connetti.\n3. Quando il dispositivo chiede di consentire il debug, accetta.</string>
+    <string name="setup_adb_here_failed">Non ha funzionato: forse il debug è disattivato o non è stato consentito.</string>
+    <string name="setup_adb_here_wait">Connessione in corso. Se il dispositivo chiede di consentire il debug, accetta entro un minuto.</string>
+    <string name="setup_open_developer">Apri Opzioni sviluppatore</string>
+    <string name="setup_connect">Connetti</string>
     <string name="whats_new_title">Novità della versione %1$s</string>
     <string name="updates_notes_loading">Carico le novità…</string>
     <string name="updates_version">Versione %1$s</string>

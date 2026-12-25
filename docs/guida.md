@@ -47,7 +47,7 @@ Al primo avvio Zephyr TV fa due domande:
 Entrambe le scelte si cambiano in seguito: il catalogo in **Impostazioni → Film e serie → Catalogo contenuti**, il tasto Home in **Impostazioni → Sistema → Configura il tasto Home**.
 
 > [!TIP]
-> Su Android 13 e successivi, se l'interruttore del tasto Home è grigio, segui il passaggio ADB che Zephyr TV propone. Il [README](../README.it.md#tasto-home-su-android-13-e-successivi) spiega come fare.
+> Su Android 13 e successivi, se l'interruttore del tasto Home è grigio, segui il passaggio ADB che Zephyr TV propone. Il [README](../README.it.md#tasto-home-su-android-13-e-successivi) spiega come fare, anche per [Fire TV](../README.it.md#tasto-home-su-fire-tv).
 
 ## 2. La schermata Home
 
@@ -442,5 +442,5 @@ Se il **Blocco VM18** è attivo, sbloccalo dal menu **Utenti**. Ricorda che si r
 <details>
 <summary><b>Il tasto Home apre ancora la Home di Google TV</b></summary>
 
-Controlla **Sistema → Tasto Home**. Se l'interruttore è grigio (Android 13+), segui il passaggio ADB della configurazione, spiegato nel [README](../README.it.md#tasto-home-su-android-13-e-successivi).
+Controlla **Sistema → Tasto Home**. Se l'interruttore è grigio (Android 13+), segui il passaggio ADB della configurazione, spiegato nel [README](../README.it.md#tasto-home-su-android-13-e-successivi). Su Fire TV vedi [Tasto Home su Fire TV](../README.it.md#tasto-home-su-fire-tv).
 </details>

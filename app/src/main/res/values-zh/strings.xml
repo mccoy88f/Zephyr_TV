@@ -1,7 +1,7 @@
 <resources>
     <!-- App & General -->
     <string name="app_name">Zephyr TV</string>
-    <string name="override_desc">每当 Google TV 主屏幕出现时打开 Zephyr TV，让主页键回到这里。</string>
+    <string name="override_desc">每当电视自带的主屏幕出现时打开 Zephyr TV，让主页键回到这里。</string>
 
     <!-- Top bar & Accessibility descriptions -->
     <string name="network_settings">网络设置</string>
@@ -287,7 +287,7 @@
     <string name="plume_press_change">Zephyr TV：按下以更改</string>
     <string name="setup_home">设置主页键</string>
     <string name="preview_home_setup">预览主页设置弹窗</string>
-    <string name="setup_step">第 %1$d 步，共 3 步</string>
+    <string name="setup_step">第 %1$d 步，共 %2$d 步</string>
     <string name="setup_role_title">将 Zephyr TV 设为主屏幕</string>
     <string name="setup_role_body">Android 会询问用哪个应用作为主屏幕。请选择 Zephyr TV。</string>
     <string name="setup_test_title">按遥控器上的主页键</string>
@@ -307,6 +307,25 @@
     <string name="setup_try_again">重试</string>
     <string name="setup_close">关闭</string>
     <string name="setup_done">完成</string>
+    <string name="home_remote_intro_fire">在 Fire TV 上遥控器与 Zephyr TV 的配合方式。\n\nFire OS 独占主页键：亚马逊主屏幕一出现，主页键服务就会打开 Zephyr TV。亚马逊主屏幕可能会短暂显示。</string>
+    <string name="setup_device_fire_title">这是 Fire TV（%1$s）</string>
+    <string name="setup_device_fire_body">Fire OS 不允许更换启动器。但每当亚马逊主屏幕出现时，Zephyr TV 可以自动打开。设置会先尝试不用 ADB，再尝试从本电视使用 ADB，最后使用电脑。</string>
+    <string name="setup_device_google_title">此设备使用 Google TV（%1$s）</string>
+    <string name="setup_device_google_body">Google TV 会保留自己的启动器。主页键服务会打开 Zephyr TV 来代替它。设置会先尝试不用 ADB，再尝试从本设备使用 ADB，最后使用电脑。</string>
+    <string name="setup_device_android_title">这是 Android 设备（%1$s）</string>
+    <string name="setup_device_android_body">Android 可能允许您选择主屏幕。设置会先尝试这种方法，再尝试其他方法，直到有一种可用。</string>
+    <string name="setup_service_body_fire">将打开无障碍设置。如果看到“Zephyr TV：主页键”，请开启它，然后按返回回到这里。许多 Fire TV 不会列出它：按返回，设置会继续下一种方法。</string>
+    <string name="setup_restricted_title">允许 Zephyr TV 的主页键</string>
+    <string name="setup_restricted_body">Android 会锁定 Play 商店以外安装的应用的开关。请在应用信息中选择“允许受限制的设置”：在某些设备上它位于 ⋮ 菜单中。然后按返回回到这里。</string>
+    <string name="setup_open_app_info">打开应用信息</string>
+    <string name="setup_next_way">尝试下一种方法</string>
+    <string name="setup_adb_here_title">从本设备解锁</string>
+    <string name="setup_adb_here_body_fire">不需要电脑。\n1. 在 设置 → 我的 Fire TV → 开发者选项 中开启 ADB 调试。如果没有开发者选项，请打开“关于”，在 Fire TV 名称上按七次确定。\n2. 回到这里，选择“连接”。\n3. 电视询问是否允许调试时，选择确定。</string>
+    <string name="setup_adb_here_body">不需要电脑。\n1. 在开发者选项中开启 USB 调试或网络调试。如果没有开发者选项，请在设置中打开“关于”，在版本号上按七次确定。\n2. 回到这里，选择“连接”。\n3. 设备询问是否允许调试时，请接受。</string>
+    <string name="setup_adb_here_failed">未成功：调试可能已关闭，或未获允许。</string>
+    <string name="setup_adb_here_wait">正在连接。如果设备询问是否允许调试，请在一分钟内接受。</string>
+    <string name="setup_open_developer">打开开发者选项</string>
+    <string name="setup_connect">连接</string>
     <string name="whats_new_title">%1$s 的新功能</string>
     <string name="updates_notes_loading">正在加载更新内容…</string>
     <string name="updates_version">版本 %1$s</string>

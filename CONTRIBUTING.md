@@ -22,7 +22,8 @@ All the code is in `app/src/main/java/link/mccoy88f/zephyr/`. The home screen is
 | `Spotlight.kt` | TMDB Spotlight: title, arrows, app buttons, cycling |
 | `WatchRow.kt` | Continue Playing, recommendations per app, cards and posters |
 | `Addons.kt`, `Stremio.kt`, `PlayerActivity.kt` | Stremio add-ons' TV channels (rows, tiles, settings), the add-on client and cache, the player |
-| `HomeSetup.kt` | Home button service, default launcher, guided setup |
+| `HomeSetup.kt`, `HomeWays.kt` | Home button service, default launcher, guided setup; which ways suit which device |
+| `HomeWatch.kt`, `HomeAlarm.kt`, `LocalAdb.kt` | Fire TV: covering Amazon's home, without the 5 s wait; ADB from the TV to itself |
 | `Updates.kt`, `Updater.kt` | Update checks and installs (screen, then GitHub and the installer) |
 | `WeatherView.kt`, `Weather.kt` | Weather under the clock (screen, then the services) |
 | `PhoneScreens.kt`, `PhoneLink.kt` | Jobs done on a phone through a QR code (screens, then the small web server) |

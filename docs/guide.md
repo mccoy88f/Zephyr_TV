@@ -47,7 +47,7 @@ On its first start, Zephyr TV asks two things:
 You can change both later: the catalog in **Settings → Films and series → Content catalog**, the Home button in **Settings → System → Set up Home button**.
 
 > [!TIP]
-> On Android 13 and later, if the Home button switch is greyed out, follow the ADB step that Zephyr TV offers. The [README](../README.md#home-button-on-android-13-and-newer) explains how.
+> On Android 13 and later, if the Home button switch is greyed out, follow the ADB step that Zephyr TV offers. The [README](../README.md#home-button-on-android-13-and-newer) explains how, also for [Fire TV](../README.md#home-button-on-fire-tv).
 
 ## 2. The Home screen
 
@@ -433,5 +433,5 @@ When the **18+ lock** is on, unlock it from the **Users** menu. It locks again b
 <details>
 <summary><b>The Home button still opens Google TV's Home</b></summary>
 
-Check **System → Home button**. When the switch is greyed out (Android 13+), follow the setup's ADB step, explained in the [README](../README.md#home-button-on-android-13-and-newer).
+Check **System → Home button**. When the switch is greyed out (Android 13+), follow the setup's ADB step, explained in the [README](../README.md#home-button-on-android-13-and-newer). On a Fire TV, see [Home button on Fire TV](../README.md#home-button-on-fire-tv).
 </details>

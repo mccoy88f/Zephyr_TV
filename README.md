@@ -106,7 +106,7 @@ On first launch Zephyr TV walks you through making Home open it. To run it again
 Allow the **TV listings** permission when asked; Continue Playing needs it.
 
 > [!NOTE]
-> Android shows the same generic warning for every accessibility service. Zephyr TV's service only listens for the Home key and for the system launcher appearing. It cannot read screen content.
+> Android shows the same generic warning for every accessibility service. Zephyr TV's service only listens for the Home key and for the system launcher appearing. On a Fire TV, where the Home key never reaches apps, it hears which app opens a window instead, only to know when Amazon's home appears. It cannot read screen content.
 
 > [!TIP]
 > **Android 13 and newer:** Android blocks sideloaded apps from Accessibility at first. Open **Settings → Apps → Zephyr TV**, choose **Allow restricted settings** from the menu, then turn the service on.
@@ -137,6 +137,18 @@ Android 13 and newer grey out the Accessibility switch for apps installed outsid
    ```
 
 4. Accept the debugging prompt on the TV, then choose **Try again** in Zephyr TV. Zephyr TV turns its Home button service on by itself.
+
+### Home button on Fire TV
+
+Fire OS does not let you change its launcher, and it keeps the Home key to itself. Zephyr TV opens over Amazon's home screen each time it appears, so you may see Amazon's home for a moment. The guided setup recognizes a Fire TV and tries these ways, in order:
+
+1. **Accessibility settings, no ADB.** Many Fire TVs do not list the service there: go on to the next way.
+2. **ADB from the TV itself, no computer.** In **Settings → My Fire TV → Developer options**, turn on **ADB debugging**. If **Developer options** is missing, open **About** and press OK seven times on the name of your Fire TV. Back in Zephyr TV, select **Connect** and allow debugging when the TV asks. Zephyr TV gives itself only the `WRITE_SECURE_SETTINGS` permission. You can then turn ADB debugging off again.
+3. **ADB from a computer**, with the same `adb connect` and `pm grant` commands as above.
+
+On Fire OS 7 and 8, Android delays apps that open right after Home by 5 seconds. To avoid that wait, Zephyr TV sets `min_futurity=0` in the system's `alarm_manager_constants` setting while the Home button is on. It puts the old value back when you turn the Home button off, so turn it off before you uninstall Zephyr TV.
+
+Fire TVs with Vega OS cannot run Zephyr TV: Vega OS is not Android. An update to Fire OS can stop these ways from working.
 
 ## Using Zephyr TV
 

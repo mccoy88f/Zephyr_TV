@@ -106,7 +106,7 @@ Al primo avvio Zephyr TV ti guida per fare in modo che Home lo apra. Per ripeter
 Consenti il permesso **programmi TV** quando richiesto: serve a Continua la riproduzione.
 
 > [!NOTE]
-> Android mostra lo stesso avviso generico per ogni servizio di accessibilità. Il servizio di Zephyr TV ascolta solo il tasto Home e la comparsa del launcher di sistema. Non può leggere il contenuto dello schermo.
+> Android mostra lo stesso avviso generico per ogni servizio di accessibilità. Il servizio di Zephyr TV ascolta solo il tasto Home e la comparsa del launcher di sistema. Su Fire TV, dove il tasto Home non arriva alle app, sente invece quale app apre una finestra, solo per sapere quando appare la Home di Amazon. Non può leggere il contenuto dello schermo.
 
 > [!TIP]
 > **Android 13 e successivi:** all'inizio Android blocca l'Accessibilità per le app installate fuori dal Play Store. Apri **Impostazioni → App → Zephyr TV**, scegli **Consenti impostazioni con limitazioni** dal menu, poi attiva il servizio.
@@ -137,6 +137,18 @@ Android 13 e successivi disattivano l'interruttore di Accessibilità per le app 
    ```
 
 4. Accetta la richiesta di debug sulla TV, poi scegli **Riprova** in Zephyr TV. Zephyr TV attiva da solo il servizio del tasto Home.
+
+### Tasto Home su Fire TV
+
+Fire OS non permette di cambiare il launcher e tiene per sé il tasto Home. Zephyr TV si apre sopra la Home di Amazon ogni volta che appare, quindi puoi vederla per un attimo. La configurazione guidata riconosce un Fire TV e prova questi metodi, nell'ordine:
+
+1. **Impostazioni di Accessibilità, senza ADB.** Molti Fire TV non elencano il servizio: passa al metodo successivo.
+2. **ADB dal TV stesso, senza computer.** In **Impostazioni → La mia Fire TV → Opzioni sviluppatore** attiva **Debug ADB**. Se **Opzioni sviluppatore** non c'è, apri **Informazioni** e premi OK sette volte sul nome del tuo Fire TV. Di nuovo in Zephyr TV, seleziona **Connetti** e consenti il debug quando il TV lo chiede. Zephyr TV si concede solo il permesso `WRITE_SECURE_SETTINGS`. Dopo puoi disattivare di nuovo il debug ADB.
+3. **ADB da un computer**, con gli stessi comandi `adb connect` e `pm grant` qui sopra.
+
+Su Fire OS 7 e 8, Android ritarda di 5 secondi le app che si aprono subito dopo Home. Per evitare l'attesa, Zephyr TV imposta `min_futurity=0` nell'impostazione di sistema `alarm_manager_constants` finché il tasto Home è attivo. Rimette il valore di prima quando disattivi il tasto Home: disattivalo prima di disinstallare Zephyr TV.
+
+I Fire TV con Vega OS non possono eseguire Zephyr TV: Vega OS non è Android. Un aggiornamento di Fire OS può far smettere di funzionare questi metodi.
 
 ## Usare Zephyr TV
 

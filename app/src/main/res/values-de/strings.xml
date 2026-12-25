@@ -1,7 +1,7 @@
 <resources>
     <!-- App & General -->
     <string name="app_name">Zephyr TV</string>
-    <string name="override_desc">Öffnet Zephyr TV, sobald der Google TV-Startbildschirm erscheint, damit die Home-Taste hier landet.</string>
+    <string name="override_desc">Öffnet Zephyr TV, sobald der eigene Startbildschirm des Fernsehers erscheint, damit die Home-Taste hier landet.</string>
 
     <!-- Top bar & Accessibility descriptions -->
     <string name="network_settings">Netzwerkeinstellungen</string>
@@ -287,7 +287,7 @@
     <string name="plume_press_change">Zephyr TV: drücken zum Ändern</string>
     <string name="setup_home">Home-Taste einrichten</string>
     <string name="preview_home_setup">Fenster der Home-Einrichtung ansehen</string>
-    <string name="setup_step">Schritt %1$d von 3</string>
+    <string name="setup_step">Schritt %1$d von %2$d</string>
     <string name="setup_role_title">Zephyr TV als Startbildschirm festlegen</string>
     <string name="setup_role_body">Android fragt, welche App dein Startbildschirm sein soll. Wähle Zephyr TV.</string>
     <string name="setup_test_title">Drücke Home auf der Fernbedienung</string>
@@ -307,6 +307,25 @@
     <string name="setup_try_again">Erneut versuchen</string>
     <string name="setup_close">Schließen</string>
     <string name="setup_done">Fertig</string>
+    <string name="home_remote_intro_fire">So arbeitet die Fernbedienung mit Zephyr TV auf einem Fire TV.\n\nFire OS behält die Home-Taste für sich: Der Home-Tasten-Dienst öffnet Zephyr TV, sobald der Startbildschirm von Amazon erscheint. Er kann kurz zu sehen sein.</string>
+    <string name="setup_device_fire_title">Das ist ein Fire TV (%1$s)</string>
+    <string name="setup_device_fire_body">Bei Fire OS lässt sich der Launcher nicht ändern. Zephyr TV kann sich aber jedes Mal öffnen, wenn der Startbildschirm von Amazon erscheint. Die Einrichtung versucht es erst ohne ADB, dann mit ADB von diesem Fernseher und zuletzt von einem Computer.</string>
+    <string name="setup_device_google_title">Dieses Gerät hat Google TV (%1$s)</string>
+    <string name="setup_device_google_body">Google TV behält seinen eigenen Launcher. Der Home-Tasten-Dienst öffnet stattdessen Zephyr TV. Die Einrichtung versucht es erst ohne ADB, dann mit ADB von diesem Gerät und zuletzt von einem Computer.</string>
+    <string name="setup_device_android_title">Das ist ein Android-Gerät (%1$s)</string>
+    <string name="setup_device_android_body">Bei Android kannst du oft den Startbildschirm wählen. Die Einrichtung versucht das zuerst, dann die anderen Wege, und endet beim ersten, der funktioniert.</string>
+    <string name="setup_service_body_fire">Die Bedienungshilfen öffnen sich. Wenn du \"Zephyr TV: Home-Taste\" siehst, schalte sie ein und drücke Zurück. Viele Fire TVs zeigen sie nicht an: Drücke Zurück, und die Einrichtung geht zum nächsten Weg.</string>
+    <string name="setup_restricted_title">Home-Taste von Zephyr TV erlauben</string>
+    <string name="setup_restricted_body">Android sperrt den Schalter für Apps, die nicht aus dem Play Store kommen. Wähle in der App-Info \"Eingeschränkte Einstellungen zulassen\": Auf manchen Geräten steht das im Menü ⋮. Drücke dann Zurück, um hierher zurückzukommen.</string>
+    <string name="setup_open_app_info">App-Info öffnen</string>
+    <string name="setup_next_way">Nächsten Weg versuchen</string>
+    <string name="setup_adb_here_title">Von diesem Gerät aus freischalten</string>
+    <string name="setup_adb_here_body_fire">Kein Computer nötig.\n1. Schalte unter Einstellungen → Mein Fire TV → Entwickleroptionen das ADB-Debugging ein. Fehlen die Entwickleroptionen, öffne Info und drücke siebenmal OK auf dem Namen deines Fire TV.\n2. Komm hierher zurück und wähle Verbinden.\n3. Wenn der Fernseher fragt, ob Debugging erlaubt ist, wähle OK.</string>
+    <string name="setup_adb_here_body">Kein Computer nötig.\n1. Schalte in den Entwickleroptionen das USB- oder Netzwerk-Debugging ein. Fehlen sie, öffne in den Einstellungen Info und drücke siebenmal OK auf der Build-Nummer.\n2. Komm hierher zurück und wähle Verbinden.\n3. Wenn das Gerät fragt, ob Debugging erlaubt ist, stimme zu.</string>
+    <string name="setup_adb_here_failed">Das hat nicht geklappt: Vielleicht ist Debugging aus oder wurde nicht erlaubt.</string>
+    <string name="setup_adb_here_wait">Verbindung wird hergestellt. Wenn das Gerät fragt, ob Debugging erlaubt ist, stimme innerhalb einer Minute zu.</string>
+    <string name="setup_open_developer">Entwickleroptionen öffnen</string>
+    <string name="setup_connect">Verbinden</string>
     <string name="whats_new_title">Neu in %1$s</string>
     <string name="updates_notes_loading">Neuigkeiten werden geladen…</string>
     <string name="updates_version">Version %1$s</string>

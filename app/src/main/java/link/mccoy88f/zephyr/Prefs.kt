@@ -158,6 +158,8 @@ internal object K {
     // System
     const val HOME_OFF = "home_off"
     const val DIRECT_KEYS = "direct_keys" // the Home service doesn't filter the keys (see HomeOverride); off by default
+    const val FUTURITY_SET = "futurity_set" // Fire TV: the alarm setting is ours, and what it was (see HomeAlarm)
+    const val FUTURITY_WAS = "futurity_was"
     const val SETUP_SHOWN = "setup_shown"
     const val REOPEN_ROW = "reopen_row"
     const val UPD_VER = "upd_ver"

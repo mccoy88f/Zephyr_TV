@@ -22,7 +22,7 @@ private val PIUME_EXPORT: Uri = Uri.parse("content://dev.piume.migration/export"
 private const val PIUME_CERT = "0207d5096b66aee9f326687eccbc1ebb62513bbc0542ef16dfc706e2232e7fa7"
 
 /** Settings that stay this app's own: its Home setup and its updates (Piume doesn't hand these, nor are they taken). */
-private val OWN = setOf(K.HOME_OFF, K.SETUP_SHOWN, K.REOPEN_ROW, K.UPD_VER, K.UPD_TIME, K.UPD_TOLD, K.SEEN_NOTES, K.IMPORTED, K.PIUME_TOLD)
+private val OWN = setOf(K.HOME_OFF, K.FUTURITY_SET, K.FUTURITY_WAS, K.SETUP_SHOWN, K.REOPEN_ROW, K.UPD_VER, K.UPD_TIME, K.UPD_TOLD, K.SEEN_NOTES, K.IMPORTED, K.PIUME_TOLD)
 
 /** The files taken, by their path: each user's, in the files folder or a user_<id> folder (nothing else, nowhere else). */
 private val TAKEN = Regex("(user_[A-Za-z0-9_-]{1,32}/)?(vod_progress\\.json|vod_watched\\.json|trakt\\.json|trakt_seen\\.txt)")

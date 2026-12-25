@@ -13,6 +13,13 @@ Write every entry in ASD-STE100 Simplified Technical English:
 
 Put changes that are not released under `## Unreleased`. Rename that heading to the version number when you release.
 
+## Unreleased
+
+- The Home button works on Fire TV. When Amazon's home screen appears, Zephyr TV opens over it.
+- **Set up Home button** first shows which device you have. Then it shows only the steps for that device.
+- Setup first tries the steps without ADB. Then it tries ADB from the TV itself, without a computer.
+- On Android 13 and later, setup shows how to select **Allow restricted settings**.
+
 ## 4.9.0
 
 - Sync now includes extensions and Nuvio plugins: which ones, their order, on or off, 18+ and their settings.

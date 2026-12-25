@@ -406,12 +406,18 @@ class MainActivity : Activity() {
         else toast(R.string.toast_photo_access_needed)
     }
 
+    /** Every activity the home screen starts: a Fire TV may show Amazon's home before it (see HomeOverride.launched). */
+    override fun startActivity(intent: Intent?, options: Bundle?) {
+        HomeOverride.running?.launched()
+        super.startActivity(intent, options)
+    }
+
     @Deprecated("Only used for the default-home role request")
     override fun onActivityResult(code: Int, result: Int, data: Intent?) {
         if (code == FILE_REQUEST) return fileResult(result, data)
         if (code == VPN_REQUEST) return vpnAnswer(result == RESULT_OK)
-        if (code == ROLE_REQUEST && setupStep == 1) {
-            setupStep = 0
+        if (code == ROLE_REQUEST && setupStep == HomeWay.ROLE) {
+            setupStep = null
             afterHomeRole()
         }
     }
@@ -435,7 +441,7 @@ class MainActivity : Activity() {
 
     override fun onStop() {
         unlockedUntil = 0L // leaving the home screen locks it again (onPause would also fire for permission dialogs)
-        if (homeTest != 0) leftDuringTest = true
+        if (homeTest != null) leftDuringTest = true
         stopHandoffs() // off screen: nothing sent here can play (see Handoff)
         super.onStop()
     }
@@ -470,15 +476,17 @@ class MainActivity : Activity() {
     }
 
     // ---------- Home setup ----------
-    // Popups that try each way of making Home land on Zephyr TV, stopping at the first that works: the default-home
-    // role, then the Home button service, then adb help for TVs that grey out the service (Android 13+
-    // "restricted settings" for sideloaded apps). Each way is checked by asking for a Home press: one that
+    // Popups that say which kind of device this is, then try each way that suits it of making Home land on Zephyr TV
+    // (see homeWays), stopping at the first that works. Each is checked by asking for a Home press: one that
     // reaches us arrives as a Home intent; one that doesn't sends us to the background.
 
     internal var setupDialog: Dialog? = null
-    internal var setupStep = 0 // 1 role dialog open, 2 Accessibility settings open
-    internal var homeTest = 0 // the way being checked (1 role, 2 service) while waiting for a Home press
+    internal var homeWays = emptyList<HomeWay>() // the ways for this device, while setup runs
+    internal var setupStep: HomeWay? = null // the way whose system screen is open
+    internal var homeTest: HomeWay? = null // the way being checked while waiting for a Home press
+    internal var homeAdb: java.net.Socket? = null // ADB to this device itself, while it's connecting
     internal var leftDuringTest = false
+    internal var restrictedTried = false // App info was already offered: a switch still off goes on to ADB
     internal var previewAt = -1 // debug builds: which popup the preview is on, -1 when not previewing
 
     /** Home pressed while already home: close whatever is open and go back to the start of the apps row. */
@@ -486,8 +494,8 @@ class MainActivity : Activity() {
         super.onNewIntent(intent)
         if (intent.action == UPDATE_STATUS) return installStatus(intent)
         if (handleLink(intent)) return // a link, a share or a shortcut: what it asks, not Home's start again
-        if (homeTest != 0 && intent.hasCategory(Intent.CATEGORY_HOME)) { // the Home press reached us: setup works
-            homeTest = 0
+        if (homeTest != null && intent.hasCategory(Intent.CATEGORY_HOME)) { // the Home press reached us: setup works
+            homeTest = null
             return donePopup()
         }
         // Back out of an app: Zephyr TV covering Google TV, not the Home key. Everything stays as it was left.
@@ -724,6 +732,7 @@ class MainActivity : Activity() {
         val SONY_INPUTS: Uri = Uri.parse("content://com.sony.dtv.tvinput.external.provider/sony_external_input")
         const val REPO = "mccoy88f/Zephyr_TV" // where Zephyr TV's releases are published
         const val HELP_URL = "https://github.com/$REPO#home-button-on-android-13-and-newer"
+        const val FIRE_HELP_URL = "https://github.com/$REPO#home-button-on-fire-tv"
         const val TOGGLE_ON = "\u0000on" // row values drawn as a switch instead of text
         const val TOGGLE_OFF = "\u0000off"
         const val SUBMENU = "\u0000more" // a row that opens a page of its own: drawn as an arrow

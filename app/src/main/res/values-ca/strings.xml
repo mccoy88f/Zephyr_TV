@@ -1,7 +1,7 @@
 <resources>
     <!-- App & General -->
     <string name="app_name">Zephyr TV</string>
-    <string name="override_desc">Obre Zephyr TV cada cop que apareix la pantalla d\'inici de Google TV, de manera que el botó Inici porta aquí.</string>
+    <string name="override_desc">Obre Zephyr TV cada cop que apareix la pantalla d\'inici del televisor, de manera que el botó Inici porta aquí.</string>
 
     <!-- Top bar & Accessibility descriptions -->
     <string name="network_settings">Ajustos de xarxa</string>
@@ -287,7 +287,7 @@
     <string name="plume_press_change">Zephyr TV: prem per canviar</string>
     <string name="setup_home">Configura el botó Inici</string>
     <string name="preview_home_setup">Previsualitza els avisos de configuració d\'Inici</string>
-    <string name="setup_step">Pas %1$d de 3</string>
+    <string name="setup_step">Pas %1$d de %2$d</string>
     <string name="setup_role_title">Fes de Zephyr TV la teva pantalla d\'inici</string>
     <string name="setup_role_body">Android et preguntarà quina app vols utilitzar com a pantalla d\'inici. Tria Zephyr TV.</string>
     <string name="setup_test_title">Prem Inici al comandament</string>
@@ -307,6 +307,25 @@
     <string name="setup_try_again">Torna-ho a provar</string>
     <string name="setup_close">Tanca</string>
     <string name="setup_done">Fet</string>
+    <string name="home_remote_intro_fire">Com funciona el comandament amb Zephyr TV en un Fire TV.\n\nFire OS es reserva el botó Inici: el servei del botó Inici obre Zephyr TV tan bon punt apareix la pantalla d\'inici d\'Amazon, que es pot veure uns instants.</string>
+    <string name="setup_device_fire_title">Això és un Fire TV (%1$s)</string>
+    <string name="setup_device_fire_body">Fire OS no permet canviar el launcher. Zephyr TV es pot obrir sol cada cop que apareix la pantalla d\'inici d\'Amazon. La configuració prova primer sense ADB, després amb ADB des d\'aquest televisor i finalment des d\'un ordinador.</string>
+    <string name="setup_device_google_title">Aquest dispositiu té Google TV (%1$s)</string>
+    <string name="setup_device_google_body">Google TV manté el seu launcher. El servei del botó Inici obre Zephyr TV al seu lloc. La configuració prova primer sense ADB, després amb ADB des d\'aquest dispositiu i finalment des d\'un ordinador.</string>
+    <string name="setup_device_android_title">Això és un dispositiu Android (%1$s)</string>
+    <string name="setup_device_android_body">Android pot deixar-te triar la pantalla d\'inici. La configuració ho prova primer així, després amb els altres mètodes, i s\'atura al primer que funciona.</string>
+    <string name="setup_service_body_fire">S\'obriran els ajustos d\'accessibilitat. Si veus «Zephyr TV: botó Inici», activa\'l i prem Enrere per tornar aquí. Molts Fire TV no el mostren: prem Enrere i la configuració passa al mètode següent.</string>
+    <string name="setup_restricted_title">Permet el botó Inici de Zephyr TV</string>
+    <string name="setup_restricted_body">Android bloqueja l\'interruptor per a les apps instal·lades fora de Play Store. A Informació de l\'aplicació, selecciona «Permet la configuració restringida»: en alguns dispositius és al menú ⋮. Després prem Enrere per tornar aquí.</string>
+    <string name="setup_open_app_info">Obre Informació de l\'aplicació</string>
+    <string name="setup_next_way">Prova el mètode següent</string>
+    <string name="setup_adb_here_title">Desbloqueja-ho des d\'aquest dispositiu</string>
+    <string name="setup_adb_here_body_fire">No cal cap ordinador.\n1. A Configuració → El meu Fire TV → Opcions per a desenvolupadors, activa la depuració ADB. Si no hi ha aquestes opcions, obre Informació i prem OK set vegades sobre el nom del Fire TV.\n2. Torna aquí i selecciona Connecta.\n3. Quan el televisor demani permetre la depuració, selecciona OK.</string>
+    <string name="setup_adb_here_body">No cal cap ordinador.\n1. A les Opcions per a desenvolupadors, activa la depuració USB o per xarxa. Si no hi són, obre Informació als ajustos i prem OK set vegades sobre el número de compilació.\n2. Torna aquí i selecciona Connecta.\n3. Quan el dispositiu demani permetre la depuració, accepta.</string>
+    <string name="setup_adb_here_failed">No ha funcionat: potser la depuració està desactivada o no s\'ha permès.</string>
+    <string name="setup_adb_here_wait">S\'està connectant. Si el dispositiu demana permetre la depuració, accepta en menys d\'un minut.</string>
+    <string name="setup_open_developer">Obre Opcions per a desenvolupadors</string>
+    <string name="setup_connect">Connecta</string>
     <string name="whats_new_title">Novetats de %1$s</string>
     <string name="updates_notes_loading">S\'estan carregant les novetats…</string>
     <string name="updates_version">Versió %1$s</string>

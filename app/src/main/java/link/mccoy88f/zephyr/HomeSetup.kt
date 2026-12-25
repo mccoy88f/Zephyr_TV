@@ -9,6 +9,7 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.view.Gravity
@@ -19,10 +20,13 @@ import android.view.Window
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.Toast
+import link.mccoy88f.zephyr.MainActivity.Companion.FIRE_HELP_URL
 import link.mccoy88f.zephyr.MainActivity.Companion.HELP_URL
 import link.mccoy88f.zephyr.MainActivity.Companion.ROLE_REQUEST
 import link.mccoy88f.zephyr.MainActivity.Companion.WRITE_SECURE
 import link.mccoy88f.zephyr.SettingsRows.HOME_REMOTE_ROW
+import java.net.InetSocketAddress
+import java.net.Socket
 
 // Making Home land on Zephyr TV: the Home button service, the default-home role, and the guided setup popups.
 // Functions of MainActivity, kept here by topic; their state lives in MainActivity.
@@ -33,7 +37,11 @@ import link.mccoy88f.zephyr.SettingsRows.HOME_REMOTE_ROW
  * unless the user turned it off.
  */
 internal fun MainActivity.ensureHomeService() {
-    if (homeServiceOn()) return prefs.edit().remove(K.HOME_OFF).apply() // what Android says wins
+    if (homeServiceOn()) {
+        HomeAlarm.engage(this) // the permission may have come after the service
+        return prefs.edit().remove(K.HOME_OFF).apply() // what Android says wins
+    }
+    HomeAlarm.release(this) // the service died without telling us: its alarm setting must not stay
     if (prefs.getBoolean(K.HOME_OFF, false) || checkSelfPermission(WRITE_SECURE) != PackageManager.PERMISSION_GRANTED) return
     val me = ComponentName(this, HomeOverride::class.java).flattenToString()
     val on = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty()
@@ -50,6 +58,11 @@ internal fun MainActivity.homeServiceOn(): Boolean {
 
 internal fun MainActivity.toggleHomeButton() {
     val wasOn = homeServiceOn()
+    // A Fire TV has no switch of its own for the service: the guided setup instead, unless Zephyr TV can switch it on.
+    if (!wasOn && isFireTv(this) && checkSelfPermission(WRITE_SECURE) != PackageManager.PERMISSION_GRANTED) {
+        closeLauncherSettings()
+        return startHomeSetup()
+    }
     if (wasOn) turnOffHomeButton() else turnOnHomeButton()
     showHomeRemotePage(focus = 1)
     // Not switched from here: Android's Accessibility settings opened. Back from them, the switch as it is then.
@@ -67,22 +80,23 @@ internal fun MainActivity.toggleDirectKeys() {
 
 /** Remote behaviour: setting up Home, the Home button service, Direct remote keys and the default launcher. */
 internal fun MainActivity.showHomeRemotePage(focus: Int = 0) {
+    val fire = isFireTv(this) // Fire OS never gives apps the Home key, nor another launcher: those two rows do nothing there
     val intro = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(14), dp(4), dp(14), dp(8))
-        addView(label(getString(R.string.home_remote_intro), 13f).apply {
+        addView(label(getString(if (fire) R.string.home_remote_intro_fire else R.string.home_remote_intro), 13f).apply {
             maxLines = 8
             setLineSpacing(0f, 1.15f)
         })
     }
     showPage(
         getString(R.string.setting_home_remote),
-        listOf(
+        listOfNotNull(
             page(getString(R.string.setup_home)) { closeLauncherSettings(); startHomeSetup() },
             page(getString(R.string.setting_home_button), toggle(homeServiceOn())) { toggleHomeButton() },
-            page(getString(R.string.setting_direct_keys),
+            if (fire) null else page(getString(R.string.setting_direct_keys),
                 if (directKeys()) getString(R.string.direct_keys_on) else getString(R.string.state_off)) { toggleDirectKeys() },
-            page(getString(R.string.setting_default_launcher),
+            if (fire) null else page(getString(R.string.setting_default_launcher),
                 if (isDefaultHome()) getString(R.string.plume_press_change) else getString(R.string.default_launcher_set_prompt)) {
                 pageReturn = { showHomeRemotePage(focus = 3) } // back from Android's dialog or Settings: the row as it is now
                 makeDefaultHome()
@@ -104,6 +118,7 @@ internal fun MainActivity.turnOffHomeButton() {
         Settings.Secure.putString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
             on.split(':').filter { ComponentName.unflattenFromString(it) != me }.joinToString(":"))
     }
+    HomeAlarm.release(this)
     if (homeServiceOn()) {
         toast(R.string.home_off_hint)
         openSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS)
@@ -166,7 +181,8 @@ internal fun MainActivity.makeDefaultHome() {
     val current = packageManager.resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo
     if ((current == null || current.packageName == "android") && tryScreen(home)) return
     closeLauncherSettings()
-    adbPopup()
+    homeWays = homeWays(homeDevice(this), Build.VERSION.SDK_INT, canAskForHome())
+    computerPopup()
 }
 
 /** Android 10+ can show its own "use as home app" dialog; older versions only have the Settings screen. */
@@ -179,25 +195,67 @@ internal fun MainActivity.askForHome() {
     startActivityForResult(getSystemService(RoleManager::class.java).createRequestRoleIntent(RoleManager.ROLE_HOME), ROLE_REQUEST)
 }
 
-internal fun MainActivity.startHomeSetup() = if (canAskForHome()) rolePopup() else afterHomeRole()
+/** First which kind of device this is and what setup does on it; then the ways that suit it, one at a time. */
+internal fun MainActivity.startHomeSetup() {
+    val device = homeDevice(this)
+    homeWays = homeWays(device, Build.VERSION.SDK_INT, canAskForHome())
+    homePopup(0, getString(when (device) {
+        HomeDevice.FIRE_TV -> R.string.setup_device_fire_title
+        HomeDevice.GOOGLE_TV -> R.string.setup_device_google_title
+        HomeDevice.ANDROID -> R.string.setup_device_android_title
+    }, Build.MODEL), getString(when (device) {
+        HomeDevice.FIRE_TV -> R.string.setup_device_fire_body
+        HomeDevice.GOOGLE_TV -> R.string.setup_device_google_body
+        HomeDevice.ANDROID -> R.string.setup_device_android_body
+    }), null,
+        getString(R.string.setup_continue) to {
+            when {
+                homeServiceOn() -> testPopup(HomeWay.SERVICE)
+                device == HomeDevice.ANDROID && isDefaultHome() -> testPopup(HomeWay.ROLE)
+                else -> tryHomeWay(homeWays.first())
+            }
+        },
+        getString(R.string.setup_not_now) to { setupDialog?.dismiss() })
+}
 
-internal fun MainActivity.afterHomeRole() = if (isDefaultHome() || homeServiceOn()) testPopup(1) else tryHomeService()
+internal fun MainActivity.tryHomeWay(way: HomeWay) = when (way) {
+    HomeWay.ROLE -> rolePopup()
+    HomeWay.SERVICE -> tryHomeService()
+    HomeWay.RESTRICTED -> restrictedPopup()
+    HomeWay.ADB_HERE -> adbHerePopup()
+    HomeWay.ADB_COMPUTER -> computerPopup()
+}
+
+/** [way] didn't do it: the next one for this device; the last one stays. */
+private fun MainActivity.nextHomeWay(way: HomeWay) =
+    tryHomeWay(homeWays.getOrNull(homeWays.indexOf(way) + 1) ?: HomeWay.ADB_COMPUTER)
+
+/** The Home press didn't come back here. With the service on, what's left are the ADB commands. */
+private fun MainActivity.homeTestFailed(way: HomeWay) = if (way == HomeWay.ROLE) nextHomeWay(way) else computerPopup()
+
+internal fun MainActivity.afterHomeRole() = if (isDefaultHome()) testPopup(HomeWay.ROLE) else nextHomeWay(HomeWay.ROLE)
 
 internal fun MainActivity.tryHomeService() {
     prefs.edit().remove(K.HOME_OFF).apply()
     ensureHomeService() // works where the adb permission was granted
-    if (homeServiceOn()) testPopup(2) else servicePopup()
+    if (homeServiceOn()) testPopup(HomeWay.SERVICE) else servicePopup()
 }
 
-/** Back from the role dialog, Accessibility settings, or another home screen after a Home press. */
+/** Back from the role dialog, a system screen, or another home screen after a Home press. */
 internal fun MainActivity.homeSetupResumed() {
-    if (setupStep == 2) {
-        setupStep = 0
-        if (homeServiceOn()) testPopup(2) else adbPopup()
-    } else if (homeTest != 0 && leftDuringTest) {
-        val failed = homeTest
-        homeTest = 0
-        if (failed == 1) tryHomeService() else adbPopup()
+    val step = setupStep
+    val failed = homeTest
+    if (step == HomeWay.SERVICE) {
+        setupStep = null
+        if (homeServiceOn()) testPopup(HomeWay.SERVICE)
+        // Allowed in App info and still off: past it, not round again.
+        else nextHomeWay(if (restrictedTried) HomeWay.RESTRICTED else HomeWay.SERVICE)
+    } else if (step == HomeWay.RESTRICTED) {
+        setupStep = null
+        servicePopup() // the switch may work now
+    } else if (failed != null && leftDuringTest) {
+        homeTest = null
+        homeTestFailed(failed)
     }
 }
 
@@ -250,34 +308,86 @@ private fun MainActivity.setupLink(next: () -> Unit) {
     }
 }
 
-internal fun MainActivity.rolePopup() = homePopup(1, getString(R.string.setup_role_title), getString(R.string.setup_role_body), null,
+internal fun MainActivity.rolePopup() = homePopup(homeStep(HomeWay.ROLE), getString(R.string.setup_role_title), getString(R.string.setup_role_body), null,
     getString(R.string.setup_continue) to {
-        setupStep = 1
+        setupStep = HomeWay.ROLE
         askForHome()
     },
     getString(R.string.setup_not_now) to { setupDialog?.dismiss() })
 
-internal fun MainActivity.testPopup(way: Int) {
+internal fun MainActivity.testPopup(way: HomeWay) {
     if (previewAt < 0) {
         homeTest = way
         leftDuringTest = false
     }
-    homePopup(way, getString(R.string.setup_test_title), getString(R.string.setup_test_body), null,
-        getString(R.string.setup_skip_check) to { homeTest = 0; if (way == 1) tryHomeService() else adbPopup() })
+    homePopup(0, getString(R.string.setup_test_title), getString(R.string.setup_test_body), null,
+        getString(R.string.setup_skip_check) to { homeTest = null; homeTestFailed(way) })
 }
 
-internal fun MainActivity.servicePopup() = homePopup(2, getString(R.string.setup_service_title), getString(R.string.setup_service_body), null,
+internal fun MainActivity.servicePopup() = homePopup(homeStep(HomeWay.SERVICE), getString(R.string.setup_service_title),
+    getString(if (isFireTv(this)) R.string.setup_service_body_fire else R.string.setup_service_body), null,
     getString(R.string.setup_open_accessibility) to {
-        setupStep = 2
+        setupStep = HomeWay.SERVICE
         if (!openHomeServiceSettings()) {
-            setupStep = 0
-            adbPopup()
+            setupStep = null
+            nextHomeWay(HomeWay.SERVICE)
         }
     },
+    getString(R.string.setup_next_way) to { nextHomeWay(if (restrictedTried) HomeWay.RESTRICTED else HomeWay.SERVICE) },
     getString(R.string.setup_not_now) to { setupDialog?.dismiss() })
 
+/** Android 13+: App info has "Allow restricted settings", as a row or under ⋮, on the TVs that show it. */
+internal fun MainActivity.restrictedPopup() {
+    if (previewAt < 0) restrictedTried = true
+    homePopup(homeStep(HomeWay.RESTRICTED), getString(R.string.setup_restricted_title), getString(R.string.setup_restricted_body), null,
+        getString(R.string.setup_open_app_info) to {
+            setupStep = HomeWay.RESTRICTED
+            val info = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
+            if (runCatching { startActivity(info) }.isFailure) {
+                setupStep = null
+                nextHomeWay(HomeWay.RESTRICTED)
+            }
+        },
+        getString(R.string.setup_next_way) to { nextHomeWay(HomeWay.RESTRICTED) },
+        getString(R.string.setup_not_now) to { setupDialog?.dismiss() })
+}
+
+/**
+ * ADB with no computer: with debugging on, Zephyr TV connects to this device itself, the device asks the user, and
+ * Zephyr TV gives itself the one permission that lets it switch its Home service on.
+ */
+internal fun MainActivity.adbHerePopup(failed: Boolean = false) {
+    val how = getString(if (isFireTv(this)) R.string.setup_adb_here_body_fire else R.string.setup_adb_here_body)
+    homePopup(homeStep(HomeWay.ADB_HERE), getString(R.string.setup_adb_here_title),
+        if (failed) getString(R.string.setup_adb_here_failed) + "\n\n" + how else how, null,
+        getString(R.string.setup_open_developer) to {
+            if (!tryScreen(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))) openSettings(Settings.ACTION_SETTINGS)
+        },
+        getString(R.string.setup_connect) to { connectAdbHere() },
+        getString(R.string.setup_next_way) to { nextHomeWay(HomeWay.ADB_HERE) },
+        getString(R.string.setup_not_now) to { setupDialog?.dismiss() })
+}
+
+private fun MainActivity.connectAdbHere() {
+    homePopup(homeStep(HomeWay.ADB_HERE), getString(R.string.setup_adb_here_title), getString(R.string.setup_adb_here_wait), null,
+        getString(R.string.dialog_cancel) to { setupDialog?.dismiss() })
+    val dialog = setupDialog
+    val socket = Socket()
+    homeAdb = socket
+    Thread({
+        // What counts is the permission, checked below: the connection may also drop right after the grant.
+        runCatching { socket.use { LocalAdb.shell(it, "pm grant $packageName $WRITE_SECURE", InetSocketAddress("127.0.0.1", 5555)) } }
+            .onFailure { warn("home setup: ADB to this device ($it)") }
+        ui.post {
+            if (homeAdb !== socket || setupDialog !== dialog || isDestroyed) return@post
+            homeAdb = null
+            if (checkSelfPermission(WRITE_SECURE) == PackageManager.PERMISSION_GRANTED) tryHomeService() else adbHerePopup(failed = true)
+        }
+    }, "home-adb").start()
+}
+
 /** The one-time grant lets Zephyr TV switch the service on itself, past the greyed-out toggle. */
-internal fun MainActivity.adbPopup() {
+internal fun MainActivity.computerPopup() {
     val mono = Typeface.MONOSPACE
     val code = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
@@ -289,14 +399,15 @@ internal fun MainActivity.adbPopup() {
         // The grant switches the Home button service on; set-home-activity makes Zephyr TV the home app where the
         // TV has no screen for it (on TVs without Google TV's launcher that alone is enough); the listener, what's playing.
         listOfNotNull(lanAddress()?.let { "adb connect $it:5555" }, "adb shell pm grant $packageName $WRITE_SECURE",
-            "adb shell cmd package set-home-activity $packageName/.MainActivity", "adb shell $LISTENER_GRANT").forEach {
+            "adb shell cmd package set-home-activity $packageName/.MainActivity".takeIf { !isFireTv(context) }, // Fire OS ignores it
+            "adb shell $LISTENER_GRANT").forEach {
             addView(label(it, 12f).apply { typeface = mono; maxLines = 2; ellipsize = null; setPadding(0, dp(2), 0, dp(2)) })
         }
     }
     val qr = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         gravity = Gravity.CENTER_HORIZONTAL
-        addView(ImageView(context).apply { setImageBitmap(qrBitmap(HELP_URL, dp(108))) }, LinearLayout.LayoutParams(dp(108), dp(108)))
+        addView(ImageView(context).apply { setImageBitmap(qrBitmap(if (isFireTv(context)) FIRE_HELP_URL else HELP_URL, dp(108))) }, LinearLayout.LayoutParams(dp(108), dp(108)))
         addView(label(getString(R.string.setup_scan_help), 11f).apply { alpha = 0.6f; setPadding(0, dp(6), 0, 0) })
     }
     val extra = LinearLayout(this).apply {
@@ -306,14 +417,17 @@ internal fun MainActivity.adbPopup() {
         addView(code, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         addView(qr, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(20) })
     }
-    homePopup(3, getString(R.string.setup_adb_title), getString(R.string.setup_adb_body), extra,
+    homePopup(homeStep(HomeWay.ADB_COMPUTER), getString(R.string.setup_adb_title), getString(R.string.setup_adb_body), extra,
         getString(R.string.setup_try_again) to { tryHomeService() },
         getString(R.string.setup_close) to { setupDialog?.dismiss() })
 }
 
 internal fun MainActivity.donePopup() = homePopup(0, getString(R.string.setup_done_title),
-    getString(if (homeServiceOn()) R.string.setup_done_body_service else R.string.setup_done_body), null,
+    getString(if (homeServiceOn() && homeDevice(this) == HomeDevice.GOOGLE_TV) R.string.setup_done_body_service else R.string.setup_done_body), null,
     getString(R.string.setup_done) to { setupDialog?.dismiss() })
+
+/** [way]'s place among this device's ways, for the card's "Step 1 of 3". */
+private fun MainActivity.homeStep(way: HomeWay) = homeWays.indexOf(way) + 1
 
 /** A card in the middle of the screen over the dimmed home screen, in the hold menus' colours. */
 internal fun MainActivity.homePopup(step: Int, title: String, body: String, extra: View?, vararg buttons: Pair<String, () -> Unit>) {
@@ -325,9 +439,9 @@ internal fun MainActivity.homePopup(step: Int, title: String, body: String, extr
             cornerRadius = dp(16).toFloat()
             setColor(if (dark) 0xFF141418.toInt() else 0xFFF7F8FA.toInt())
         }
-        if (step > 0) addView(label(getString(R.string.setup_step, step), 12f).apply { alpha = 0.6f })
+        if (step > 0) addView(label(getString(R.string.setup_step, step, homeWays.size), 12f).apply { alpha = 0.6f })
         addView(label(title, 22f).apply { setTypeface(typeface, Typeface.BOLD); setPadding(0, dp(4), 0, 0) })
-        addView(label(body, 14f).apply { maxLines = 9; alpha = 0.8f; setLineSpacing(0f, 1.15f); setPadding(0, dp(10), 0, 0) })
+        addView(label(body, 14f).apply { maxLines = 11; alpha = 0.8f; setLineSpacing(0f, 1.15f); setPadding(0, dp(10), 0, 0) })
         extra?.let { addView(it) }
         buttons.forEachIndexed { i, (name, action) ->
             addView(settingsRow(name, "") { if (previewAt >= 0) previewHomeSetup(previewAt + 1) else action() },
@@ -345,8 +459,11 @@ internal fun MainActivity.homePopup(step: Int, title: String, body: String, extr
     dialog.setOnDismissListener {
         if (setupDialog !== dialog) return@setOnDismissListener
         setupDialog = null // closed with Back or a button: setup stops here, and Settings can start it again
-        setupStep = 0
-        homeTest = 0
+        setupStep = null
+        homeTest = null
+        restrictedTried = false
+        homeAdb?.let { socket -> runCatching { socket.close() } } // cancelled: the question on the TV has no one to answer to
+        homeAdb = null
         previewAt = -1
     }
     setupDialog = dialog
@@ -357,13 +474,17 @@ internal fun MainActivity.homePopup(step: Int, title: String, body: String, extr
 /** Debug builds: every popup in turn, with buttons that only move on, to check the look on a TV. */
 internal fun MainActivity.previewHomeSetup(at: Int = 0) {
     previewAt = at
+    if (at == 0) homeWays = homeWays(homeDevice(this), Build.VERSION.SDK_INT, canAsk = true)
     when (at) {
         0 -> accountPopup {}
-        1 -> rolePopup()
-        2 -> testPopup(1)
-        3 -> servicePopup()
-        4 -> adbPopup()
-        5 -> donePopup()
+        1 -> startHomeSetup()
+        2 -> rolePopup()
+        3 -> testPopup(HomeWay.ROLE)
+        4 -> servicePopup()
+        5 -> restrictedPopup()
+        6 -> adbHerePopup()
+        7 -> computerPopup()
+        8 -> donePopup()
         else -> setupDialog?.dismiss()
     }
 }

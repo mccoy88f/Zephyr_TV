@@ -1,7 +1,7 @@
 <resources>
     <!-- App & General -->
     <string name="app_name">Zephyr TV</string>
-    <string name="override_desc">Opens Zephyr TV whenever the Google TV home screen appears, so the Home button lands here.</string>
+    <string name="override_desc">Opens Zephyr TV whenever the TV\'s own home screen appears, so the Home button lands here.</string>
 
     <!-- Top bar & Accessibility descriptions -->
     <string name="network_settings">Network settings</string>
@@ -287,7 +287,7 @@
     <string name="plume_press_change">Zephyr TV: press to change</string>
     <string name="setup_home">Set up Home button</string>
     <string name="preview_home_setup">Preview Home setup popups</string>
-    <string name="setup_step">Step %1$d of 3</string>
+    <string name="setup_step">Step %1$d of %2$d</string>
     <string name="setup_role_title">Make Zephyr TV your home screen</string>
     <string name="setup_role_body">Android will ask which app to use as your home screen. Choose Zephyr TV.</string>
     <string name="setup_test_title">Press Home on your remote</string>
@@ -307,6 +307,25 @@
     <string name="setup_try_again">Try again</string>
     <string name="setup_close">Close</string>
     <string name="setup_done">Done</string>
+    <string name="home_remote_intro_fire">How the remote works with Zephyr TV on a Fire TV.\n\nFire OS keeps the Home button for itself: the Home button service opens Zephyr TV as soon as Amazon\'s home screen appears, which may show for a moment.</string>
+    <string name="setup_device_fire_title">This is a Fire TV (%1$s)</string>
+    <string name="setup_device_fire_body">Fire OS does not let you change its launcher. Zephyr TV can open by itself each time Amazon\'s home screen appears. Setup first tries without ADB, then with ADB from this TV, and last from a computer.</string>
+    <string name="setup_device_google_title">This device has Google TV (%1$s)</string>
+    <string name="setup_device_google_body">Google TV keeps its own launcher. Zephyr TV\'s Home button service opens Zephyr TV in its place. Setup first tries without ADB, then with ADB from this device, and last from a computer.</string>
+    <string name="setup_device_android_title">This is an Android device (%1$s)</string>
+    <string name="setup_device_android_body">Android can let you choose your home screen. Setup tries that first, then the other ways, and stops at the first one that works.</string>
+    <string name="setup_service_body_fire">Accessibility settings will open. If you see \"Zephyr TV: Home button\", turn it on, then press Back to come back here. Many Fire TVs do not list it: press Back and setup goes on to the next way.</string>
+    <string name="setup_restricted_title">Allow Zephyr TV\'s Home button</string>
+    <string name="setup_restricted_body">Android greys out the switch for apps installed outside the Play Store. In App info, select \"Allow restricted settings\": on some devices it is under the ⋮ menu. Then press Back to come back here.</string>
+    <string name="setup_open_app_info">Open App info</string>
+    <string name="setup_next_way">Try the next way</string>
+    <string name="setup_adb_here_title">Unlock it from this device</string>
+    <string name="setup_adb_here_body_fire">No computer needed.\n1. In Settings → My Fire TV → Developer options, turn on ADB debugging. If Developer options is missing, open About and press OK seven times on the name of your Fire TV.\n2. Come back here and select Connect.\n3. When the TV asks to allow debugging, select OK.</string>
+    <string name="setup_adb_here_body">No computer needed.\n1. In Developer options, turn on USB debugging or network debugging. If Developer options is missing, open About in Settings and press OK seven times on the build number.\n2. Come back here and select Connect.\n3. When the device asks to allow debugging, accept.</string>
+    <string name="setup_adb_here_failed">It did not work: debugging may be off, or it was not allowed.</string>
+    <string name="setup_adb_here_wait">Connecting. If the device asks to allow debugging, accept within a minute.</string>
+    <string name="setup_open_developer">Open Developer options</string>
+    <string name="setup_connect">Connect</string>
     <string name="whats_new_title">What\'s new in %1$s</string>
     <string name="updates_notes_loading">Loading what\'s new…</string>
     <string name="updates_version">Version %1$s</string>
