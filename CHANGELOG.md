@@ -13,7 +13,7 @@ Write every entry in ASD-STE100 Simplified Technical English:
 
 Put changes that are not released under `## Unreleased`. Rename that heading to the version number when you release.
 
-## Unreleased
+## 4.10.0
 
 - The Home button works on Fire TV. When Amazon's home screen appears, Zephyr TV opens over it.
 - **Set up Home button** first shows which device you have. Then it shows only the steps for that device.
